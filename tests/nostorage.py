@@ -1,0 +1,12 @@
+"""Checks the round still finishes when localStorage throws (private mode)."""
+import pathlib
+from playwright.sync_api import sync_playwright
+URL = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}})")
+    pg.goto(URL + "?seed=5&speed=50"); pg.click("#startBtn")
+    pg.wait_for_function("window.__lastResult", timeout=60000)
+    print("note:", pg.inner_text("#boardNote"), "| card src length:", len(pg.get_attribute("#cardImg", "src") or ""), "| errors:", errs or "none")
+    b.close()

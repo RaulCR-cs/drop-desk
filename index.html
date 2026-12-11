@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop Desk</title>
+<meta name="description" content="A 90-second market-making game. You quote a buy and sell price for a limited hoodie drop, earn the spread from hypebeasts, and try not to get picked off by flippers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same family as Fit Frequency: white / near-black, Archivo 900 drop label, Inter text, one accent. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#f4f4f4);--soft:light-dark(#f2f2f2,#1c1c1c);--line:light-dark(#dcdcdc,#2e2e2e);--mute:light-dark(#555,#b5b5b5);--acc:#c8442f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(18px,3.5vw,44px) max(5vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:6px solid var(--acc)}
+.top h1{font-size:clamp(36px,5.4vw,58px);font-weight:900;text-transform:uppercase}
+.tag{display:inline-block;font:800 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--ink);padding:3px 8px;margin-bottom:8px}
+.top p{margin:0;color:var(--mute);max-width:44ch}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;max-width:1240px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.phase{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.phase b{font:900 clamp(20px,2.6vw,26px) Archivo,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.phase b.hot{color:var(--acc)}
+.phase span{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
+.prog{position:relative;height:6px;background:var(--soft);border-radius:3px;margin-bottom:12px}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0}
+.prog em{position:absolute;top:-3px;bottom:-3px;left:22.2%;width:22.2%;border:1.5px solid var(--acc);border-radius:3px}
+.chartbox{position:relative;background:var(--soft);border-radius:6px;aspect-ratio:16/10}
+.chartbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 2px 0}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-top:14px}
+.stats div{padding:10px 0}.stats div+div{padding-left:12px;border-left:1.5px solid var(--line)}
+.stats small{display:block;font-size:13px;color:var(--mute)}
+.stats b{font:800 clamp(21px,2.6vw,28px) Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats .warn b,.stats .warn small{color:var(--acc)}
+.panel{display:grid;gap:16px}
+.ctl{display:grid;gap:6px}
+.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl .lab b{font:800 18px Archivo,sans-serif}
+.ctl .lab span{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ctl p{margin:0;font-size:13px;color:var(--mute)}
+.slide{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center}
+.pm{font:800 26px Archivo,sans-serif;height:56px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pm:active{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.quote{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.quote div{padding:10px 12px}.quote div+div{border-left:2px solid var(--ink)}
+.quote small{display:block;font-size:13px;color:var(--mute)}
+.quote b{font:900 clamp(26px,3.4vw,34px) Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.btn{font:600 17px Inter,sans-serif;min-height:56px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;touch-action:manipulation}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:focus-visible,.pm:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row .btn{flex:1 1 12em}
+.feed{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);min-height:5.6em}
+.feed li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .flip{color:var(--acc);font-weight:600}
+.alert{margin:0;font-weight:600;color:var(--acc);min-height:1.55em}
+@media(max-width:820px){
+  .playing .feed,.playing .hideplay,.playing .legend{display:none}
+  .playing.main{padding-top:10px}
+  .playing .panel{gap:10px}
+  .playing .stats{margin-top:8px}.playing .stats div{padding:6px 0}
+  .playing .phase{margin-bottom:6px}.playing .prog{margin-bottom:8px}
+}
+.end[hidden],.panel[hidden]{display:none}
+.end{display:grid;gap:16px}
+.gradeline{display:flex;align-items:center;gap:18px}
+.grade{font:900 96px/0.9 Archivo,sans-serif;color:var(--acc)}
+.gradeline h2{font-size:clamp(26px,3.4vw,34px)}
+.gradeline p{margin:4px 0 0;color:var(--mute)}
+.lesson{font:500 clamp(18px,2vw,21px)/1.4 Inter,sans-serif;margin:0}
+.lesson:before{content:"";display:block;width:44px;height:6px;background:var(--acc);margin-bottom:10px}
+.cardwrap{background:var(--soft);border-radius:6px;overflow:hidden;max-width:420px}
+.cardwrap img{display:block;width:100%;height:auto}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.board h3{font-size:18px;margin-bottom:6px}
+.board ol{margin:0;padding-left:1.4em;font-variant-numeric:tabular-nums}
+.board li.me{font-weight:700;color:var(--acc)}
+.how{max-width:1240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 32px;border-top:1.5px solid var(--line)}
+.how h2{font-size:20px;margin-bottom:6px}.how p{margin:0;color:var(--mute)}
+.how .wide{grid-column:1/-1}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <span class="tag">Drop #001 · Hoodie</span>
+    <h1>Drop Desk</h1>
+  </div>
+  <p>You're the market maker for a limited hoodie drop. Set the price you buy at and the price you sell at. Earn the gap. Don't get stuck holding the bag.</p>
+</header>
+
+<main class="band main" id="app">
+  <section aria-label="Market">
+    <div class="phase"><b id="phase">Pre-drop</b><span id="clock">90s left</span></div>
+    <div class="prog" aria-hidden="true"><em></em><i id="progBar"></i></div>
+    <div class="chartbox"><canvas id="chart" aria-label="Price chart: your buy and sell prices and the last trades"></canvas></div>
+    <div class="legend" id="legend">
+      <span><i style="background:color-mix(in srgb,var(--acc) 22%,transparent);border:1.5px solid var(--acc)"></i>Your buy–sell band</span>
+      <span><i style="height:3px;background:var(--ink)"></i>Last trade</span>
+      <span><i style="width:10px;height:10px;border-radius:50%;background:var(--mute)"></i>Hypebeast</span>
+      <span style="color:var(--acc);font-weight:600">✕ Flipper</span>
+      <span id="tvLegend" hidden><i style="height:4px;background:var(--acc)"></i>True value (revealed)</span>
+    </div>
+    <div class="stats">
+      <div id="invBox"><small id="invLab">Hoodies held</small><b id="inv">0</b></div>
+      <div><small>Cash</small><b id="cash">$0</b></div>
+      <div><small id="pnlLab">Profit (live)</small><b id="pnl">$0</b></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel" aria-label="Your prices">
+    <div class="quote" aria-live="off">
+      <div><small>You buy at</small><b id="bidOut">$115</b></div>
+      <div><small>You sell at</small><b id="askOut">$125</b></div>
+    </div>
+    <div class="ctl">
+      <div class="lab"><b>Spread</b><span id="spreadOut">$10</span></div>
+      <div class="slide"><button class="pm" type="button" data-k="spread" data-d="-2" aria-label="Narrower spread">−</button><input id="spread" type="range" min="2" max="40" step="1" value="10" aria-label="Spread in dollars"><button class="pm" type="button" data-k="spread" data-d="2" aria-label="Wider spread">+</button></div>
+      <p class="hideplay">The gap between your two prices. Wider = safer, but fewer people trade.</p>
+    </div>
+    <div class="ctl">
+      <div class="lab"><b>Lean</b><span id="leanOut">$0</span></div>
+      <div class="slide"><button class="pm" type="button" data-k="lean" data-d="-2" aria-label="Lean prices down">−</button><input id="lean" type="range" min="-30" max="30" step="1" value="0" aria-label="Lean in dollars"><button class="pm" type="button" data-k="lean" data-d="2" aria-label="Lean prices up">+</button></div>
+      <p class="hideplay">Moves both prices up or down. Holding lots of hoodies? Lean down so people buy them.</p>
+    </div>
+    <p class="alert" id="alert" role="status"></p>
+    <div class="row"><button class="btn" id="startBtn" type="button">Start the round</button></div>
+    <ul class="feed" id="feed" aria-label="Recent trades"></ul>
+  </section>
+
+  <section class="end" id="end" hidden aria-label="Result">
+    <div class="gradeline"><div class="grade" id="gGrade">B</div><div><h2 id="gProfit">+$0</h2><p id="gSub"></p></div></div>
+    <p class="lesson" id="gLesson"></p>
+    <div class="row"><button class="btn" id="againBtn" type="button">Same drop again</button><button class="btn alt" id="newBtn" type="button">New drop</button></div>
+    <div><div class="cardwrap"><img id="cardImg" alt="Your Drop Desk result card. Long-press or right-click to save."></div>
+    <p class="hint">Long-press (phone) or right-click (laptop) the card to save it.</p></div>
+    <div class="board"><h3>Your best rounds</h3><ol id="board"></ol><p class="note" id="boardNote"></p></div>
+  </section>
+</main>
+
+<section class="band how" aria-label="How it works">
+  <div class="wide"><h2>How it works</h2></div>
+  <div><h2>Market maker</h2><p>Someone who's always willing to buy and always willing to sell. You post two prices and anyone can trade with you. Firms like Optiver and IMC do this all day on real markets.</p></div>
+  <div><h2>Spread</h2><p>The gap between your buy price and sell price. Buy a hoodie at $115, sell one at $125, and you keep $10. That gap is how a market maker gets paid.</p></div>
+  <div><h2>Inventory risk</h2><p>Every trade leaves you holding hoodies (or owing them). If the price moves while you hold them, you win or lose on that pile. Lean your prices to push it back toward zero.</p></div>
+  <div><h2>Adverse selection</h2><p>Some traders know more than you. Flippers only trade when your price is wrong, so every trade with them costs you. When hype hits and nobody knows the real price, widen your spread.</p></div>
+  <p class="note wide">Toy market: the numbers are made up, the trade-offs are real. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
+</section>
+
+<script>
+/* ENGINE START */
+const DD = (() => {
+  const TICKS = 900, DROP = 200, DROP_END = 400, START = 120, LIMIT = 30, SENS = 8;
+  function rngFrom(seed) {               // mulberry32: small seeded random
+    let a = seed >>> 0;
+    const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    r.g = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+    return r;
+  }
+  const phaseOf = t => t < DROP ? 'pre' : t < DROP_END ? 'drop' : 'cool';
+
+  function newRound(seed) {
+    const r = rngFrom(seed);
+    const jump = 35 + r() * 30;          // how far hype lifts the true value
+    const settle = 0.5 + r() * 0.9;      // how much of the jump survives once hype fades
+    return {
+      seed, r, jump, settle, t: 0, done: false,
+      tv: START, est: START, last: START, cash: 0, inv: 0, maxInv: 0,
+      hist: [], trades: [],
+      stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
+               shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0 }
+    };
+  }
+
+  // c = { spread, lean } chosen by the player. Returns the trades that happened this tick.
+  function step(s, c) {
+    if (s.done) return [];
+    const r = s.r, ph = phaseOf(s.t), out = [];
+    // 1. hidden true value moves
+    if (ph === 'pre') s.tv += r.g() * 0.25;
+    else if (ph === 'drop') s.tv += (s.t < DROP + 30 ? s.jump / 30 : 0) + r.g() * 1.1;
+    else { const target = START + s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
+    // 2. player's quotes
+    const spread = Math.max(1, c.spread), mid = s.est + c.lean;
+    const bid = Math.round((mid - spread / 2) * 100) / 100, ask = Math.round((mid + spread / 2) * 100) / 100;
+    const canSell = s.inv > -LIMIT, canBuy = s.inv < LIMIT;
+    const trade = (who, side, qty, px) => {   // side: 'buy' = trader buys from you
+      const sign = side === 'buy' ? -1 : 1;
+      s.inv += sign * qty; s.cash -= sign * qty * px; s.last = px;
+      const t = { t: s.t, who, side, qty, px, tv: s.tv }; s.trades.push(t); out.push(t);
+      s.stats.edge += qty * (side === 'buy' ? px - s.tv : s.tv - px);
+    };
+    // 3. hypebeasts: random side, fewer when your spread is wide, and they won't pay silly prices
+    const hRate = { pre: 0.22, drop: 0.7, cool: 0.3 }[ph] * Math.exp(-spread / SENS);
+    if (r() < hRate) {
+      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - r()) * 14;
+      if (r() < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
+      else { if (canBuy && bid > s.tv - tol) { trade('hype', 'sell', 1, bid); s.stats.hype++; } else if (!canBuy) s.stats.limitHits++; }
+    }
+    // 4. flippers: know the true value, only trade when your price is wrong
+    const fRate = { pre: 0.05, drop: 0.32, cool: 0.08 }[ph];
+    if (r() < fRate) {
+      let side = null, gap = 0;
+      if (s.tv > ask + 1 && canSell) { side = 'buy'; gap = s.tv - ask; }
+      else if (s.tv < bid - 1 && canBuy) { side = 'sell'; gap = bid - s.tv; }
+      if (side) {
+        const room = side === 'buy' ? s.inv + LIMIT : LIMIT - s.inv;
+        const qty = Math.min(3, room, 1 + Math.floor(gap / 6));
+        trade('flip', side, qty, side === 'buy' ? ask : bid);
+        s.stats.flip++; s.stats.pickedLoss[ph] += gap * qty; s.stats.flipQty[ph] += qty;
+        s.est += 0.3 * (s.tv - s.est);   // you learn from being hit
+      }
+    }
+    // 5. your read of the street price drifts toward the truth
+    s.est += 0.03 * (s.tv - s.est) + r.g() * 0.12;
+    if (out.length) s.est += 0.04 * (s.last - s.est);
+    s.maxInv = Math.max(s.maxInv, Math.abs(s.inv));
+    if (s.t === DROP + 40) s.shortAtDropPeak = s.inv;
+    s.stats.sumSpread += spread;
+    s.hist.push({ tv: s.tv, est: s.est, bid, ask, last: s.last, inv: s.inv, pnl: s.cash + s.inv * s.last });
+    s.t++;
+    if (s.t >= TICKS) s.done = true;
+    return out;
+  }
+
+  function result(s) {
+    const profit = s.cash + s.inv * s.tv, st = s.stats;
+    const avgSpread = st.sumSpread / Math.max(1, s.t);
+    const picked = st.pickedLoss.pre + st.pickedLoss.drop + st.pickedLoss.cool;
+    let score = profit - Math.max(0, s.maxInv - 15) * 8;     // big inventory costs you grade points
+    let grade = score >= 200 ? 'A' : score >= 100 ? 'B' : score >= 25 ? 'C' : score >= -75 ? 'D' : 'F';
+    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hitting your limit is luck, not skill
+    // pick the one lesson that explains the round best
+    let lesson;
+    const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
+    if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
+      lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
+    else if (st.hype < 25)
+      lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. You can't earn the spread on trades that never happen.`;
+    else if (s.maxInv >= 20 && profit > 0)
+      lesson = `You made $${Math.round(profit)}, but you held ${s.maxInv} hoodies at once. That's a bet on the price, not market making. Lean against your inventory to keep it small.`;
+    else if (s.maxInv >= 20)
+      lesson = `You held ${s.maxInv} hoodies at once. When you're long, lean your prices down so buyers take them off you. When you're short, lean up.`;
+    else if (picked > 300)
+      lesson = `Flippers kept catching your prices out of date ($${Math.round(picked)} lost to them). Keep your spread wide enough that being a bit wrong doesn't cost you.`;
+    else if (profit > 0)
+      lesson = `You earned the spread from ${st.hype} hypebeast trades and kept inventory small. That's the whole job.`;
+    else
+      lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
+    return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,
+             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump };
+  }
+
+  function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
+    const s = newRound(seed);
+    while (!s.done) step(s, policy(s, phaseOf(s.t)));
+    return result(s);
+  }
+
+  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom };
+})();
+/* ENGINE END */
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const SPEED = Math.max(1, Math.min(50, +qs.get('speed') || 1));      // ticks per 100 ms (tests use it)
+  const money = (v, sign) => (v < 0 ? '−$' : sign && v > 0 ? '+$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+  const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+  let seed = +qs.get('seed') || ((Date.now() % 1e6) + 1), round = DD.newRound(seed), timer = null, lastRes = null;
+  const ctl = { spread: 10, lean: 0 };
+  const feed = [];
+
+  // ---- controls ----
+  const setCtl = (k, v) => {
+    const el = $(k); v = Math.max(+el.min, Math.min(+el.max, Math.round(v))); el.value = v; ctl[k] = v;
+    $('spreadOut').textContent = '$' + ctl.spread;
+    $('leanOut').textContent = (ctl.lean > 0 ? '+$' : ctl.lean < 0 ? '−$' : '$') + Math.abs(ctl.lean);
+    showQuote();
+  };
+  ['spread', 'lean'].forEach(k => $(k).addEventListener('input', e => setCtl(k, +e.target.value)));
+  document.querySelectorAll('.pm').forEach(b => b.addEventListener('click', () => setCtl(b.dataset.k, ctl[b.dataset.k] + +b.dataset.d)));
+  function showQuote() {
+    const mid = round.est + ctl.lean, sp = Math.max(1, ctl.spread);
+    $('bidOut').textContent = money(mid - sp / 2); $('askOut').textContent = money(mid + sp / 2);
+  }
+
+  // ---- game loop ----
+  function start() {
+    if (timer) return;
+    $('startBtn').hidden = true; $('app').classList.add('playing');
+    requestAnimationFrame(() => $('app').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    timer = setInterval(() => {
+      for (let i = 0; i < SPEED && !round.done; i++) {
+        const tr = DD.step(round, ctl);
+        tr.forEach(t => { feed.unshift(t); if (feed.length > 4) feed.pop(); });
+      }
+      render();
+      if (round.done) finish();
+    }, 100);
+  }
+  function reset(newSeed) {
+    clearInterval(timer); timer = null; seed = newSeed; round = DD.newRound(seed); feed.length = 0; lastRes = null; window.__lastResult = null;
+    $('end').hidden = true; $('panel').hidden = false; $('startBtn').hidden = false; $('tvLegend').hidden = true;
+    $('app').classList.remove('playing'); $('pnlLab').textContent = 'Profit (live)';
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', () => reset(seed));
+  $('newBtn').addEventListener('click', () => reset((Date.now() % 1e6) + 1));
+
+  function render() {
+    const s = round, ph = DD.phaseOf(Math.min(s.t, DD.TICKS - 1));
+    const left = Math.ceil((DD.TICKS - s.t) / 10);
+    const names = { pre: 'Pre-drop', drop: 'Drop live', cool: 'Cooldown' };
+    $('phase').textContent = s.done ? 'Round over' : names[ph];
+    $('phase').className = ph === 'drop' && !s.done ? 'hot' : '';
+    $('clock').textContent = s.done ? 'Drop #001' : ph === 'pre' ? `Drop in ${Math.ceil((DD.DROP - s.t) / 10)}s` : `${left}s left`;
+    $('progBar').style.width = (s.t / DD.TICKS * 100) + '%';
+    const big = Math.abs(s.inv) >= 15;
+    $('inv').textContent = (s.inv > 0 ? '+' : s.inv < 0 ? '−' : '') + Math.abs(s.inv);
+    $('invBox').className = big ? 'warn' : '';
+    $('invLab').textContent = s.inv < 0 ? 'Hoodies owed' : 'Hoodies held';
+    $('cash').textContent = money(s.cash);
+    $('pnl').textContent = money(s.done ? s.cash + s.inv * s.tv : s.cash + s.inv * s.last, true);
+    $('alert').textContent = Math.abs(s.inv) >= DD.LIMIT ? `At your limit (${DD.LIMIT}). Lean ${s.inv > 0 ? 'down' : 'up'} to trade again.`
+      : big ? `${s.inv > 0 ? 'Holding' : 'Owing'} ${Math.abs(s.inv)} hoodies. Lean ${s.inv > 0 ? 'down' : 'up'}.`
+      : ph === 'drop' && !s.done ? 'Hype is here. Nobody knows the real price.' : '';
+    $('feed').innerHTML = feed.map(t => `<li class="${t.who}">${t.who === 'flip' ? 'Flipper' : 'Hypebeast'} ${t.side === 'buy' ? 'bought' : 'sold'} ${t.qty} at ${money(t.px)}</li>`).join('');
+    showQuote(); drawChart();
+  }
+
+  // ---- chart ----
+  function drawChart(target, w, h, opts = {}) {
+    const cv = target || $('chart'), s = round;
+    if (!target) { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; w = r.width; h = r.height; if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } }
+    const g = cv.getContext('2d'), d = target ? 1 : (devicePixelRatio || 1);
+    g.setTransform(d, 0, 0, d, opts.x || 0, opts.y || 0);
+    const ink = opts.ink || css('--ink'), mute = opts.mute || css('--mute'), acc = css('--acc'), line = opts.line || css('--line');
+    if (!target) g.clearRect(0, 0, w, h);
+    const H = s.hist, showTv = s.done;
+    let lo = DD.START - 15, hi = DD.START + 15;
+    H.forEach(p => { lo = Math.min(lo, p.bid, p.last, showTv ? p.tv : 1e9); hi = Math.max(hi, p.ask, p.last, showTv ? p.tv : -1e9); });
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const fs = opts.fs || 12, L = fs * 3.7, R = 8, T = 10, B = fs * 1.9, X = t => L + (w - L - R) * t / DD.TICKS, Y = v => T + (h - T - B) * (hi - v) / (hi - lo);
+    // drop zone + grid
+    g.fillStyle = acc; g.globalAlpha = .07; g.fillRect(X(DD.DROP), T, X(DD.DROP_END) - X(DD.DROP), h - T - B); g.globalAlpha = 1;
+    g.font = `500 ${fs}px Inter, sans-serif`; g.fillStyle = mute; g.strokeStyle = line; g.lineWidth = 1; g.textAlign = 'right'; g.textBaseline = 'middle';
+    const stepV = (hi - lo) > 80 ? 20 : 10;
+    for (let v = Math.ceil(lo / stepV) * stepV; v < hi; v += stepV) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke(); g.fillText('$' + v, L - 6, Y(v)); }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    [['0s', 0], ['drop', DD.DROP], ['40s', DD.DROP_END], ['90s', DD.TICKS]].forEach(([t, x]) => g.fillText(t, Math.min(Math.max(X(x), L + 10), w - R - 12), h - fs * 0.5));
+    if (!H.length) return;
+    // band
+    g.beginPath(); H.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(i), Y(p.ask))); for (let i = H.length - 1; i >= 0; i--) g.lineTo(X(i), Y(H[i].bid)); g.closePath();
+    g.fillStyle = acc; g.globalAlpha = .2; g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = acc; g.lineWidth = 1.2; ['ask', 'bid'].forEach(k => { g.beginPath(); H.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(i), Y(p[k]))); g.stroke(); });
+    // last trade (step line)
+    g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); H.forEach((p, i) => { if (!i) g.moveTo(X(0), Y(p.last)); else { g.lineTo(X(i), Y(H[i - 1].last)); g.lineTo(X(i), Y(p.last)); } }); g.stroke();
+    // trades
+    s.trades.forEach(t => {
+      const x = X(t.t), y = Y(t.px);
+      if (t.who === 'flip') { g.strokeStyle = acc; g.lineWidth = 2.2; const r = 4.5; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+      else { g.fillStyle = mute; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+    });
+    if (showTv) { g.strokeStyle = acc; g.lineWidth = 3.5; g.beginPath(); H.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(i), Y(p.tv))); g.stroke(); }
+  }
+  addEventListener('resize', () => drawChart());
+
+  // ---- end of round ----
+  function finish() {
+    clearInterval(timer); timer = null;
+    const r = lastRes = DD.result(round);
+    $('app').classList.remove('playing');
+    $('tvLegend').hidden = false; $('pnlLab').textContent = 'Final profit';
+    render();
+    $('gGrade').textContent = r.grade;
+    $('gProfit').textContent = money(r.profit, true);
+    $('gSub').textContent = `Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
+    $('gLesson').textContent = r.lesson;
+    const rank = saveBoard(r);
+    showBoard(rank);
+    makeCard(r);
+    $('panel').hidden = true; $('end').hidden = false;
+    $('end').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.__lastResult = r;
+  }
+
+  // ---- leaderboard (localStorage, can fail in private mode) ----
+  const KEY = 'dropdesk.v1';
+  const loadBoard = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return null; } };
+  function saveBoard(r) {
+    const b = loadBoard(); if (!b) return -1;
+    const entry = { p: Math.round(r.profit), g: r.grade, m: r.maxInv, s: r.seed, d: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), id: Date.now() };
+    b.push(entry); b.sort((x, y) => y.p - x.p); const top = b.slice(0, 5);
+    try { localStorage.setItem(KEY, JSON.stringify(top)); } catch { return -1; }
+    return top.findIndex(e => e.id === entry.id);
+  }
+  function showBoard(rank) {
+    const b = loadBoard();
+    if (!b) { $('board').innerHTML = ''; $('boardNote').textContent = "Your browser isn't saving scores here (private mode?)."; return; }
+    $('board').innerHTML = b.map((e, i) => `<li class="${i === rank ? 'me' : ''}">${money(e.p, true)} · grade ${e.g} · max ${e.m} held · ${e.d}</li>`).join('');
+    $('boardNote').textContent = rank >= 0 ? (rank === 0 ? 'New best round.' : `This round is #${rank + 1}.`) : "This round didn't make your top 5.";
+  }
+
+  // ---- shareable card (canvas -> img so long-press saves it) ----
+  function makeCard(r) {
+    const W = 1080, Hh = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+    const g = cv.getContext('2d'), acc = css('--acc');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#111111'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
+    g.fillStyle = '#ffffff'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
+    g.font = '900 130px Archivo, Inter, sans-serif'; g.fillText('DROP DESK', 66, 238);
+    g.fillStyle = acc; g.font = '900 300px Archivo, Inter, sans-serif'; g.fillText(r.grade, 66, 620);
+    g.fillStyle = '#111111'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
+    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#555555';
+    g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held · ${r.flip} flipper hits`, 334, 578);
+    // mini chart
+    g.save(); g.fillStyle = '#f2f2f2'; g.fillRect(66, 670, W - 132, 380);
+    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#111111', mute: '#555555', line: '#dcdcdc', fs: 24 }); g.restore();
+    // lesson
+    g.fillStyle = acc; g.fillRect(66, 1090, 60, 8);
+    g.fillStyle = '#111111'; g.font = '500 36px Inter, sans-serif';
+    wrap(g, r.lesson, 66, 1150, W - 132, 46, 3);
+    g.fillStyle = '#555555'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · can you beat it?`, 66, 1300);
+    $('cardImg').src = cv.toDataURL('image/png');
+  }
+  function wrap(g, text, x, y, maxW, lh, maxLines) {
+    const words = text.split(' '); let line = '', n = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && line) {
+        if (++n === maxLines) { g.fillText(line.replace(/\W*$/, '') + '…', x, y); return; }
+        g.fillText(line, x, y); y += lh; line = words[i];
+      } else line = test;
+    }
+    g.fillText(line, x, y);
+  }
+
+  window.game = { ctl, setCtl, start, reset, get round() { return round; } };
+  setCtl('spread', 10); setCtl('lean', 0); render();
+  document.fonts?.ready.then(() => render());
+})();
+</script>
+</body>
+</html>
