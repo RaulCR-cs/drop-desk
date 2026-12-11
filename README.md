@@ -1,5 +1,9 @@
 # Drop Desk
 
+![Banner](assets/banner.png)
+
+Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
+
 A 90-second browser game. You're the market maker for a limited hoodie drop: you set the price you buy at and the price you sell at, hypebeasts trade with you at random, and flippers (who know the real value) only trade when your price is wrong.
 
 Play it: https://raulcr-cs.github.io/drop-desk/
