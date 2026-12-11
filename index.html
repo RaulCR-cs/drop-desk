@@ -6,17 +6,17 @@
 <title>Drop Desk</title>
 <meta name="description" content="A 90-second market-making game. You quote a buy and sell price for a limited hoodie drop, earn the spread from hypebeasts, and try not to get picked off by flippers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Same family as Fit Frequency: white / near-black, Archivo 900 drop label, Inter text, one accent. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#f4f4f4);--soft:light-dark(#f2f2f2,#1c1c1c);--line:light-dark(#dcdcdc,#2e2e2e);--mute:light-dark(#555,#b5b5b5);--acc:#c8442f}
+/* Same family as Fit Frequency: ecru / ink from my Pinterest boards, Instrument Serif headings, Archivo numbers and tags, Inter text, one cognac accent. */
+:root{color-scheme:light dark;--bg:light-dark(#ece7df,#141110);--ink:light-dark(#141213,#ece7df);--soft:light-dark(#e2dcd2,#211c19);--line:light-dark(#cfc7bb,#352e29);--mute:light-dark(#5c554e,#b3aa9f);--acc:light-dark(#80522a,#c9a265);--serif:"Instrument Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1;margin:0}
 .band{padding:clamp(18px,3.5vw,44px) max(5vw,16px)}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:6px solid var(--acc)}
-.top h1{font-size:clamp(36px,5.4vw,58px);font-weight:900;text-transform:uppercase}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:3px solid var(--acc)}
+.top h1{font-size:clamp(48px,7vw,80px);font-weight:400}
 .tag{display:inline-block;font:800 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--ink);padding:3px 8px;margin-bottom:8px}
 .top p{margin:0;color:var(--mute);max-width:44ch}
 .main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;max-width:1240px}
@@ -28,30 +28,31 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:
 .prog{position:relative;height:6px;background:var(--soft);border-radius:3px;margin-bottom:12px}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0}
 .prog em{position:absolute;top:-3px;bottom:-3px;left:22.2%;width:22.2%;border:1.5px solid var(--acc);border-radius:3px}
-.chartbox{position:relative;background:var(--soft);border-radius:6px;aspect-ratio:16/10}
+.chartbox{position:relative;background:var(--soft);border-radius:2px;aspect-ratio:16/10}
 .chartbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 2px 0}
 .legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-top:14px}
 .stats div{padding:10px 0}.stats div+div{padding-left:12px;border-left:1.5px solid var(--line)}
-.stats small{display:block;font-size:13px;color:var(--mute)}
+.stats small{display:block;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .stats b{font:800 clamp(21px,2.6vw,28px) Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats .warn b,.stats .warn small{color:var(--acc)}
+@media(max-width:480px){.stats small{font-size:11px;letter-spacing:.04em}.stats div+div{padding-left:8px}}
 .panel{display:grid;gap:16px}
 .ctl{display:grid;gap:6px}
 .ctl .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ctl .lab b{font:800 18px Archivo,sans-serif}
+.ctl .lab b{font:400 24px var(--serif)}
 .ctl .lab span{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .ctl p{margin:0;font-size:13px;color:var(--mute)}
 .slide{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center}
-.pm{font:800 26px Archivo,sans-serif;height:56px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pm{font:800 26px Archivo,sans-serif;height:56px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
 .pm:active{background:var(--ink);color:var(--bg)}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
-.quote{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.quote{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:2px;overflow:hidden}
 .quote div{padding:10px 12px}.quote div+div{border-left:2px solid var(--ink)}
-.quote small{display:block;font-size:13px;color:var(--mute)}
+.quote small{display:block;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .quote b{font:900 clamp(26px,3.4vw,34px) Archivo,sans-serif;font-variant-numeric:tabular-nums}
-.btn{font:600 17px Inter,sans-serif;min-height:56px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;touch-action:manipulation}
+.btn{font:600 16px Inter,sans-serif;letter-spacing:.02em;min-height:56px;padding:0 22px;border-radius:2px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;touch-action:manipulation}
 .btn.alt{background:transparent;color:var(--ink)}
 .btn:focus-visible,.pm:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .btn[hidden]{display:none}
@@ -71,19 +72,19 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 .end[hidden],.panel[hidden]{display:none}
 .end{display:grid;gap:16px}
 .gradeline{display:flex;align-items:center;gap:18px}
-.grade{font:900 96px/0.9 Archivo,sans-serif;color:var(--acc)}
+.grade{font:400 128px/0.8 var(--serif);color:var(--acc)}
 .gradeline h2{font-size:clamp(26px,3.4vw,34px)}
 .gradeline p{margin:4px 0 0;color:var(--mute)}
-.lesson{font:500 clamp(18px,2vw,21px)/1.4 Inter,sans-serif;margin:0}
+.lesson{font:italic 400 clamp(23px,2.5vw,28px)/1.25 var(--serif);margin:0}
 .lesson:before{content:"";display:block;width:44px;height:6px;background:var(--acc);margin-bottom:10px}
-.cardwrap{background:var(--soft);border-radius:6px;overflow:hidden;max-width:420px}
+.cardwrap{background:var(--soft);border-radius:2px;overflow:hidden;max-width:420px}
 .cardwrap img{display:block;width:100%;height:auto}
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
-.board h3{font-size:18px;margin-bottom:6px}
+.board h3{font-size:24px;margin-bottom:6px}
 .board ol{margin:0;padding-left:1.4em;font-variant-numeric:tabular-nums}
 .board li.me{font-weight:700;color:var(--acc)}
 .how{max-width:1240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 32px;border-top:1.5px solid var(--line)}
-.how h2{font-size:20px;margin-bottom:6px}.how p{margin:0;color:var(--mute)}
+.how h2{font-size:26px;margin-bottom:6px}.how p{margin:0;color:var(--mute)}
 .how .wide{grid-column:1/-1}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -417,23 +418,23 @@ const DD = (() => {
   // ---- shareable card (canvas -> img so long-press saves it) ----
   function makeCard(r) {
     const W = 1080, Hh = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
-    const g = cv.getContext('2d'), acc = css('--acc');
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hh);
-    g.fillStyle = '#111111'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
-    g.fillStyle = '#ffffff'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
-    g.font = '900 130px Archivo, Inter, sans-serif'; g.fillText('DROP DESK', 66, 238);
-    g.fillStyle = acc; g.font = '900 300px Archivo, Inter, sans-serif'; g.fillText(r.grade, 66, 620);
-    g.fillStyle = '#111111'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
-    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#555555';
+    const g = cv.getContext('2d'), acc = '#80522a';
+    g.fillStyle = '#ece7df'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#141213'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
+    g.fillStyle = '#ece7df'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
+    g.font = '400 150px "Instrument Serif", Georgia, serif'; g.fillText('Drop Desk', 66, 240);
+    g.fillStyle = acc; g.font = '400 340px "Instrument Serif", Georgia, serif'; g.fillText(r.grade, 60, 630);
+    g.fillStyle = '#141213'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
+    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#5c554e';
     g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held · ${r.flip} flipper hits`, 334, 578);
     // mini chart
-    g.save(); g.fillStyle = '#f2f2f2'; g.fillRect(66, 670, W - 132, 380);
-    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#111111', mute: '#555555', line: '#dcdcdc', fs: 24 }); g.restore();
+    g.save(); g.fillStyle = '#e2dcd2'; g.fillRect(66, 670, W - 132, 380);
+    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#141213', mute: '#5c554e', line: '#cfc7bb', fs: 24 }); g.restore();
     // lesson
     g.fillStyle = acc; g.fillRect(66, 1090, 60, 8);
-    g.fillStyle = '#111111'; g.font = '500 36px Inter, sans-serif';
+    g.fillStyle = '#141213'; g.font = '500 36px Inter, sans-serif';
     wrap(g, r.lesson, 66, 1150, W - 132, 46, 3);
-    g.fillStyle = '#555555'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · can you beat it?`, 66, 1300);
+    g.fillStyle = '#5c554e'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · can you beat it?`, 66, 1300);
     $('cardImg').src = cv.toDataURL('image/png');
   }
   function wrap(g, text, x, y, maxW, lh, maxLines) {
