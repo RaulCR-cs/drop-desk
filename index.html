@@ -96,7 +96,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     <span class="tag">Drop #001 · Hoodie</span>
     <h1>Drop Desk</h1>
   </div>
-  <p>You're the market maker for a limited hoodie drop. Set the price you buy at and the price you sell at. Earn the gap. Don't get stuck holding the bag.</p>
+  <p>You're the market maker for a limited hoodie drop. Set the price you buy at and the price you sell at. You keep the gap, as long as you don't get stuck holding too many hoodies.</p>
 </header>
 
 <main class="band main" id="app">
@@ -105,7 +105,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     <div class="prog" aria-hidden="true"><em></em><i id="progBar"></i></div>
     <div class="chartbox"><canvas id="chart" aria-label="Price chart: your buy and sell prices and the last trades"></canvas></div>
     <div class="legend" id="legend">
-      <span><i style="background:color-mix(in srgb,var(--acc) 22%,transparent);border:1.5px solid var(--acc)"></i>Your buy–sell band</span>
+      <span><i style="background:color-mix(in srgb,var(--acc) 22%,transparent);border:1.5px solid var(--acc)"></i>Your price band</span>
       <span><i style="height:3px;background:var(--ink)"></i>Last trade</span>
       <span><i style="width:10px;height:10px;border-radius:50%;background:var(--mute)"></i>Hypebeast</span>
       <span style="color:var(--acc);font-weight:600">✕ Flipper</span>
@@ -154,7 +154,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
   <div><h2>Spread</h2><p>The gap between your buy price and sell price. Buy a hoodie at $115, sell one at $125, and you keep $10. That gap is how a market maker gets paid.</p></div>
   <div><h2>Inventory risk</h2><p>Every trade leaves you holding hoodies (or owing them). If the price moves while you hold them, you win or lose on that pile. Lean your prices to push it back toward zero.</p></div>
   <div><h2>Adverse selection</h2><p>Some traders know more than you. Flippers only trade when your price is wrong, so every trade with them costs you. When hype hits and nobody knows the real price, widen your spread.</p></div>
-  <p class="note wide">Toy market: the numbers are made up, the trade-offs are real. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
+  <p class="note wide">Toy market with made-up numbers, but the trade-offs work like a real one. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
 </section>
 
 <script>
@@ -239,22 +239,22 @@ const DD = (() => {
     const picked = st.pickedLoss.pre + st.pickedLoss.drop + st.pickedLoss.cool;
     let score = profit - Math.max(0, s.maxInv - 15) * 8;     // big inventory costs you grade points
     let grade = score >= 200 ? 'A' : score >= 100 ? 'B' : score >= 25 ? 'C' : score >= -75 ? 'D' : 'F';
-    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hitting your limit is luck, not skill
+    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was luck
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
     if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
     else if (st.hype < 25)
-      lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. You can't earn the spread on trades that never happen.`;
+      lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. Bring it in so people actually trade with you.`;
     else if (s.maxInv >= 20 && profit > 0)
-      lesson = `You made $${Math.round(profit)}, but you held ${s.maxInv} hoodies at once. That's a bet on the price, not market making. Lean against your inventory to keep it small.`;
+      lesson = `You made $${Math.round(profit)}, but you held ${s.maxInv} hoodies at once. Most of that came from betting on the price. Lean against your inventory to keep it small.`;
     else if (s.maxInv >= 20)
       lesson = `You held ${s.maxInv} hoodies at once. When you're long, lean your prices down so buyers take them off you. When you're short, lean up.`;
     else if (picked > 300)
       lesson = `Flippers kept catching your prices out of date ($${Math.round(picked)} lost to them). Keep your spread wide enough that being a bit wrong doesn't cost you.`;
     else if (profit > 0)
-      lesson = `You earned the spread from ${st.hype} hypebeast trades and kept inventory small. That's the whole job.`;
+      lesson = `You earned the spread from ${st.hype} hypebeast trades and never held many hoodies at once.`;
     else
       lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
     return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,

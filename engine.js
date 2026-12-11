@@ -82,22 +82,22 @@ const DD = (() => {
     const picked = st.pickedLoss.pre + st.pickedLoss.drop + st.pickedLoss.cool;
     let score = profit - Math.max(0, s.maxInv - 15) * 8;     // big inventory costs you grade points
     let grade = score >= 200 ? 'A' : score >= 100 ? 'B' : score >= 25 ? 'C' : score >= -75 ? 'D' : 'F';
-    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hitting your limit is luck, not skill
+    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was luck
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
     if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
     else if (st.hype < 25)
-      lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. You can't earn the spread on trades that never happen.`;
+      lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. Bring it in so people actually trade with you.`;
     else if (s.maxInv >= 20 && profit > 0)
-      lesson = `You made $${Math.round(profit)}, but you held ${s.maxInv} hoodies at once. That's a bet on the price, not market making. Lean against your inventory to keep it small.`;
+      lesson = `You made $${Math.round(profit)}, but you held ${s.maxInv} hoodies at once. Most of that came from betting on the price. Lean against your inventory to keep it small.`;
     else if (s.maxInv >= 20)
       lesson = `You held ${s.maxInv} hoodies at once. When you're long, lean your prices down so buyers take them off you. When you're short, lean up.`;
     else if (picked > 300)
       lesson = `Flippers kept catching your prices out of date ($${Math.round(picked)} lost to them). Keep your spread wide enough that being a bit wrong doesn't cost you.`;
     else if (profit > 0)
-      lesson = `You earned the spread from ${st.hype} hypebeast trades and kept inventory small. That's the whole job.`;
+      lesson = `You earned the spread from ${st.hype} hypebeast trades and never held many hoodies at once.`;
     else
       lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
     return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,
