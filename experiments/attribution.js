@@ -1,4 +1,4 @@
-// Splits each strategy's profit into three parts over many seeded rounds and saves out/attribution.json.
+// Splits each strategy's profit into three parts over many seeded rounds and saves results/attribution.json.
 //   node experiments/attribution.js [rounds]
 // Spread from hypebeasts: what you earned versus the true value on trades with hypebeasts.
 // Lost to flippers: the same thing on trades with flippers (always a loss).
@@ -22,6 +22,6 @@ const results = STRATS.map(([name, pol]) => {
   console.log(`${name.padEnd(28)} profit ${row.profit.toFixed(0).padStart(5)} = hype ${row.hype.toFixed(0).padStart(5)} + flip ${row.flip.toFixed(0).padStart(5)} + hold ${row.hold.toFixed(0).padStart(5)}  | sd profit ${row.profitSd.toFixed(0)} sd hold ${row.holdSd.toFixed(0)} lose ${(row.lose * 100).toFixed(0)}%`);
   return row;
 });
-fs.mkdirSync(path.join(__dirname, '..', 'out'), { recursive: true });
-fs.writeFileSync(path.join(__dirname, '..', 'out', 'attribution.json'), JSON.stringify({ rounds: N, results }, null, 1));
-console.log('saved out/attribution.json');
+fs.mkdirSync(path.join(__dirname, '..', 'results'), { recursive: true });
+fs.writeFileSync(path.join(__dirname, '..', 'results', 'attribution.json'), JSON.stringify({ rounds: N, results }, null, 1));
+console.log('saved results/attribution.json');

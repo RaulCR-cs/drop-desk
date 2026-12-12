@@ -1,6 +1,6 @@
-"""Draws assets/attribution.svg and .png (plus -dark versions) from out/attribution.json.
+"""Draws assets/attribution.svg and .png (plus -dark versions) from results/attribution.json.
 
-  node experiments/attribution.js       # writes out/attribution.json (300 seeded rounds per strategy)
+  node experiments/attribution.js       # writes results/attribution.json (300 seeded rounds per strategy)
   python chart_attribution.py     # writes the SVGs and PNGs into assets/
 
 The chart is plain SVG built from the numbers. Playwright turns it into PNGs, 440px wide at 3x.
@@ -88,7 +88,7 @@ def render(svgs):
 
 def main():
     root = pathlib.Path(__file__).resolve().parent
-    data = json.loads((root / "out" / "attribution.json").read_text())
+    data = json.loads((root / "results" / "attribution.json").read_text())
     pngs = {}
     for mode, t in THEMES.items():
         sfx = "" if mode == "light" else "-dark"
