@@ -21,18 +21,25 @@ const DD = (() => {
       tv: START, est: START, last: START, cash: 0, inv: 0, maxInv: 0,
       hist: [], trades: [],
       stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
-               shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0 }
+               shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0,
+               // where the profit came from (these three add up to the final profit exactly)
+               edgeHype: 0, edgeFlip: 0, hold: 0 }
     };
   }
 
   // c = { spread, lean } chosen by the player. Returns the trades that happened this tick.
   function step(s, c) {
     if (s.done) return [];
-    const r = s.r, ph = phaseOf(s.t), out = [];
+    const r = s.r, ph = phaseOf(s.t), out = [], tv0 = s.tv;
+    // Every tick draws the same random numbers in the same order, whatever the player does.
+    // So one seed is one drop: the same true value path and the same traders turning up,
+    // and two strategies on the same seed can be compared fairly.
+    const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
     if (ph === 'pre') s.tv += r.g() * 0.25;
     else if (ph === 'drop') s.tv += (s.t < DROP + 30 ? s.jump / 30 : 0) + r.g() * 1.1;
     else { const target = START + s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
+    s.stats.hold += s.inv * (s.tv - tv0);   // hoodies you held (or owed) when the value moved
     // 2. player's quotes
     const spread = Math.max(1, c.spread), mid = s.est + c.lean;
     const bid = Math.round((mid - spread / 2) * 100) / 100, ask = Math.round((mid + spread / 2) * 100) / 100;
@@ -41,18 +48,20 @@ const DD = (() => {
       const sign = side === 'buy' ? -1 : 1;
       s.inv += sign * qty; s.cash -= sign * qty * px; s.last = px;
       const t = { t: s.t, who, side, qty, px, tv: s.tv }; s.trades.push(t); out.push(t);
-      s.stats.edge += qty * (side === 'buy' ? px - s.tv : s.tv - px);
+      const e = qty * (side === 'buy' ? px - s.tv : s.tv - px);
+      s.stats.edge += e;
+      if (who === 'hype') s.stats.edgeHype += e; else s.stats.edgeFlip += e;
     };
     // 3. hypebeasts: random side, fewer when your spread is wide, and they won't pay silly prices
     const hRate = { pre: 0.22, drop: 0.7, cool: 0.3 }[ph] * Math.exp(-spread / SENS);
-    if (r() < hRate) {
-      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - r()) * 14;
-      if (r() < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
+    if (uHype < hRate) {
+      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - uTol) * 14;
+      if (uSide < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
       else { if (canBuy && bid > s.tv - tol) { trade('hype', 'sell', 1, bid); s.stats.hype++; } else if (!canBuy) s.stats.limitHits++; }
     }
     // 4. flippers: know the true value, only trade when your price is wrong
     const fRate = { pre: 0.05, drop: 0.32, cool: 0.08 }[ph];
-    if (r() < fRate) {
+    if (uFlip < fRate) {
       let side = null, gap = 0;
       if (s.tv > ask + 1 && canSell) { side = 'buy'; gap = s.tv - ask; }
       else if (s.tv < bid - 1 && canBuy) { side = 'sell'; gap = bid - s.tv; }
@@ -86,7 +95,13 @@ const DD = (() => {
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
-    if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
+    if (st.hold < -250 && st.hold < st.edgeFlip) {
+      const q = Math.abs(s.shortAtDropPeak), owed = s.shortAtDropPeak < 0;
+      lesson = `Holding cost you more than flippers did: $${Math.round(-st.hold)} against $${Math.round(-st.edgeFlip)}. ` +
+        (q >= 5 ? `Hypebeasts ${owed ? 'bought from' : 'sold to'} you in the drop, so you ${owed ? 'owed' : 'held'} ${q} hoodies as the value moved. ` : '') +
+        `Lean against your inventory to keep the pile small.`;
+    }
+    else if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
     else if (st.hype < 25)
       lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. Bring it in so people actually trade with you.`;
@@ -101,8 +116,12 @@ const DD = (() => {
     else
       lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
     return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,
-             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump };
+             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump,
+             fromHype: st.edgeHype, fromFlip: st.edgeFlip, fromHold: st.hold };
   }
+
+  // The house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
+  const deskBot = (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv });
 
   function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
     const s = newRound(seed);
@@ -110,7 +129,7 @@ const DD = (() => {
     return result(s);
   }
 
-  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom };
+  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom, deskBot };
 })();
 /* ENGINE END */
 if (typeof module !== 'undefined') module.exports = DD;
