@@ -1,5 +1,7 @@
 # Drop Desk
 
+[![tests](https://github.com/RaulCR-cs/drop-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/RaulCR-cs/drop-desk/actions/workflows/tests.yml)
+
 ![Banner](assets/banner.png)
 
 Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
@@ -22,7 +24,7 @@ Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both p
 End screen: true value revealed on the chart, final profit, grade A to F, one lesson, a result card (long-press to save) and your top 5 rounds (saved in this browser only).
 
 ## Why the numbers look like this
-300 seeded rounds per strategy (`node tests/tune.js`):
+300 seeded rounds per strategy (`node experiments/tune.js`):
 
 | Strategy | Avg profit | Risk (sd) | Losing rounds | Avg max inventory |
 |---|---|---|---|---|
@@ -35,7 +37,7 @@ Tight spreads get picked off when hype hits. Very wide spreads scare everyone aw
 
 Each tick now draws the same random numbers whatever you do, so one seed is one drop: the same true value and the same traders turning up. That makes two strategies on the same seed a fair comparison, and it's why these numbers moved a little from the first version.
 
-The end screen also splits your profit into three parts that add up exactly: the spread you earned from hypebeasts, what flippers took, and what you won or lost holding hoodies while the value moved. Over the same 300 rounds (`node tests/attribution.js`, chart by `python chart_attribution.py`):
+The end screen also splits your profit into three parts that add up exactly: the spread you earned from hypebeasts, what flippers took, and what you won or lost holding hoodies while the value moved. Over the same 300 rounds (`node experiments/attribution.js`, chart by `python chart_attribution.py`):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/attribution-dark.png">
@@ -46,14 +48,18 @@ Holding costs more than flippers do in every strategy. Hypebeasts mostly buy dur
 
 Grade = final profit minus $8 for every hoodie of max inventory over 15. A 200+, B 100+, C 25+, D −75+, F below. If you hit the 30-hoodie limit, the best you can get is C, because a profit made while holding a huge position is mostly luck.
 
-## Files
+## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
 - `engine.js`: the engine source. After editing it, run `node tools/inline.js` to copy it into `index.html`
-- `tests/tune.js`, `tests/tune2.js`: strategy averages and a spread/lean grid search
-- `tests/attribution.js`, `chart_attribution.py`: the profit split above
+- `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a spread/lean grid search
+- `experiments/attribution.js`, `chart_attribution.py`: the profit split above
 - `tests/engine.test.js`: engine checks over 200 seeds
 - `tests/play.py`: Playwright plays seed 3 twice (tight vs sensible) on phone (light) and laptop (dark), checks the console, saves screenshots to `tests/out/`
 - `tests/nostorage.py`: checks the round still ends cleanly when localStorage is blocked
+- `tools/inline.js`: copies the engine into the page
+- `assets/`: banner, gameplay GIF and the profit split chart
+
+The engine tests run on GitHub on every push.
 
 Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100 ms.
 

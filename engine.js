@@ -1,5 +1,5 @@
 // Drop Desk game engine. Pure logic, no DOM. Same file is pasted into index.html
-// (between the ENGINE markers) and loaded by tests/tune.js in Node.
+// (between the ENGINE markers) and loaded by experiments/tune.js in Node.
 // One tick = 0.1 s. A round is 900 ticks (90 s).
 /* ENGINE START */
 const DD = (() => {
