@@ -11,6 +11,7 @@ const STRATS = [
   ['$10, no lean', () => ({ spread: 10, lean: 0 })],
   ['$10, $26 in the drop, lean', DD.deskBot],
   ['Wide $40', () => ({ spread: 40, lean: 0 })],
+  ['Tuned bot (from the search)', DD.tunedBot],
 ];
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); };

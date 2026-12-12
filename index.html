@@ -78,7 +78,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 .end[hidden],.panel[hidden]{display:none}
 .end{display:grid;gap:16px}
 .gradeline{display:flex;align-items:center;gap:18px}
-.grade{font:400 128px/0.8 var(--serif);color:var(--acc)}
+.grade{flex:none;font:400 128px/0.8 var(--serif);color:var(--acc)}
 .gradeline h2{font-size:clamp(26px,3.4vw,34px)}
 .gradeline p{margin:4px 0 0;color:var(--mute)}
 .lesson{font:italic 400 clamp(23px,2.5vw,28px)/1.25 var(--serif);margin:0}
@@ -176,13 +176,16 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
   <div><h2>Spread</h2><p>The gap between your buy price and sell price. Buy a hoodie at $115, sell one at $125, and you keep $10. That gap is how a market maker gets paid.</p></div>
   <div><h2>Inventory risk</h2><p>Every trade leaves you holding hoodies (or owing them). If the price moves while you hold them, you win or lose on that pile. Lean your prices to push it back toward zero.</p></div>
   <div><h2>Adverse selection</h2><p>Some traders know more than you. Flippers only trade when your price is wrong, so every trade with them costs you. When hype hits and nobody knows the real price, widen your spread.</p></div>
-  <p class="note wide">Toy market with made-up numbers, but the trade-offs work like a real one. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
+  <p class="note wide">Toy market with made-up numbers, but the trade-offs work like a real one. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. About half of drops flop: the hype fails, the value falls and hypebeasts mostly sell. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
 </section>
 
 <script>
 /* ENGINE START */
 const DD = (() => {
   const TICKS = 900, DROP = 200, DROP_END = 400, START = 120, LIMIT = 30, SENS = 8;
+  // Chance that the hype flops and the value falls instead of jumping. Without it the drop always
+  // went up at a known time, and buying a pile of hoodies beforehand won every round (experiments/search.js).
+  const cfg = { flop: 0.5 };
   function rngFrom(seed) {               // mulberry32: small seeded random
     let a = seed >>> 0;
     const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -195,8 +198,9 @@ const DD = (() => {
     const r = rngFrom(seed);
     const jump = 35 + r() * 30;          // how far hype lifts the true value
     const settle = 0.5 + r() * 0.9;      // how much of the jump survives once hype fades
+    const flop = r() < cfg.flop;         // the hype fails: the value falls and hypebeasts mostly sell
     return {
-      seed, r, jump, settle, t: 0, done: false,
+      seed, r, jump, settle, flop, dir: flop ? -1 : 1, t: 0, done: false,
       tv: START, est: START, last: START, cash: 0, inv: 0, maxInv: 0,
       hist: [], trades: [],
       stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
@@ -216,8 +220,8 @@ const DD = (() => {
     const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
     if (ph === 'pre') s.tv += r.g() * 0.25;
-    else if (ph === 'drop') s.tv += (s.t < DROP + 30 ? s.jump / 30 : 0) + r.g() * 1.1;
-    else { const target = START + s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
+    else if (ph === 'drop') s.tv += (s.t < DROP + 30 ? s.dir * s.jump / 30 : 0) + r.g() * 1.1;
+    else { const target = START + s.dir * s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
     s.stats.hold += s.inv * (s.tv - tv0);   // hoodies you held (or owed) when the value moved
     // 2. player's quotes
     const spread = Math.max(1, c.spread), mid = s.est + c.lean;
@@ -234,7 +238,7 @@ const DD = (() => {
     // 3. hypebeasts: random side, fewer when your spread is wide, and they won't pay silly prices
     const hRate = { pre: 0.22, drop: 0.7, cool: 0.3 }[ph] * Math.exp(-spread / SENS);
     if (uHype < hRate) {
-      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - uTol) * 14;
+      const buyP = s.flop ? { pre: 0.5, drop: 0.28, cool: 0.55 }[ph] : { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - uTol) * 14;
       if (uSide < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
       else { if (canBuy && bid > s.tv - tol) { trade('hype', 'sell', 1, bid); s.stats.hype++; } else if (!canBuy) s.stats.limitHits++; }
     }
@@ -292,15 +296,29 @@ const DD = (() => {
       lesson = `Flippers kept catching your prices out of date ($${Math.round(picked)} lost to them). Keep your spread wide enough that being a bit wrong doesn't cost you.`;
     else if (profit > 0)
       lesson = `You earned the spread from ${st.hype} hypebeast trades and never held many hoodies at once.`;
-    else
-      lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
+    else {
+      // a small loss: name the bigger leak instead of repeating advice the player may already follow
+      const lead = `You lost $${Math.round(-profit)}${s.flop ? ' on a drop that flopped' : ''}.`;
+      if (avgSpread < 6 || avgSpread > 25)
+        lesson = `${lead} Try a middle spread (around $10) and lean against your inventory.`;
+      else {
+        const holdTxt = st.hold < 0 ? ` and holding cost $${Math.round(-st.hold)}` : '';
+        lesson = `${lead} Hypebeasts paid you $${Math.round(st.edgeHype)}, but flippers took $${Math.round(-st.edgeFlip)}${holdTxt}. ` +
+          (-st.edgeFlip >= -st.hold ? 'Go wider while hype is live.' : 'Lean harder against your pile while hype is live.');
+      }
+    }
     return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,
-             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump,
+             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump, flop: s.flop,
              fromHype: st.edgeHype, fromFlip: st.edgeFlip, fromHold: st.hold };
   }
 
   // The house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
   const deskBot = (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv });
+
+  // The strategy experiments/search.js found once drops could flop, rounded. Spread $8 before the drop,
+  // $40 while hype is live, $9 after, and a hard lean against inventory. It makes no bet on direction.
+  const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
+                                 cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
   function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
     const s = newRound(seed);
@@ -308,7 +326,7 @@ const DD = (() => {
     return result(s);
   }
 
-  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom, deskBot };
+  return { TICKS, DROP, DROP_END, START, LIMIT, cfg, phaseOf, newRound, step, result, simulate, rngFrom, deskBot, tunedBot };
 })();
 /* ENGINE END */
 </script>
@@ -429,11 +447,11 @@ const DD = (() => {
     render();
     $('gGrade').textContent = r.grade;
     $('gProfit').textContent = money(r.profit, true);
-    $('gSub').textContent = `Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
+    $('gSub').textContent = `${r.flop ? 'The hype flopped and the value fell' : 'The hype held and the value jumped'}. Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
     $('gLesson').textContent = r.lesson;
-    const bot = DD.simulate(round.seed, DD.deskBot);
-    r.bot = bot.profit;
-    showSplit(r, bot);
+    const bot = DD.simulate(round.seed, DD.deskBot), tuned = DD.simulate(round.seed, DD.tunedBot);
+    r.bot = bot.profit; r.tuned = tuned.profit;
+    showSplit(r, bot, tuned);
     const rank = saveBoard(r);
     showBoard(rank);
     makeCard(r);
@@ -443,7 +461,7 @@ const DD = (() => {
   }
 
   // ---- profit breakdown, you against the desk bot on the same seed ----
-  function showSplit(r, bot) {
+  function showSplit(r, bot, tuned) {
     const cell = v => `<td class="${Math.round(v) < 0 ? 'neg' : ''}">${money(v, true)}</td>`;
     const rows = [
       ['Spread from hypebeasts', 'what you earned on trades with them', 'fromHype'],
@@ -454,7 +472,9 @@ const DD = (() => {
       `<tr class="tot"><td>Final profit</td>${cell(r.profit)}${cell(bot.profit)}</tr>`;
     const d = Math.round(r.profit - bot.profit);
     $('botNote').textContent = (d > 0 ? `You beat the bot by ${money(d)}.` : d < 0 ? `The bot beat you by ${money(-d)}.` : 'You tied with the bot.') +
-      ' It quotes a $10 spread, widens to $26 while hype is live, and leans against its inventory.';
+      ' It quotes a $10 spread, widens to $26 while hype is live, and leans against its inventory.' +
+      ` A harder bot, tuned by a search over 300 practice drops, made ${money(tuned.profit, true)} here.` +
+      (r.profit > tuned.profit ? ' You beat that one too.' : '');
   }
 
   // ---- leaderboard (localStorage, can fail in private mode) ----

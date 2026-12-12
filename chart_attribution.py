@@ -67,8 +67,8 @@ def svg(data, t):
     out += bars
     out.append(f'<line x1="{x(0):.2f}" x2="{x(0):.2f}" y1="{top - 14}" y2="{bottom}" stroke="{t["base"]}" stroke-width="1.5"/>')
     out.append(text(LEFT, bottom + 38, "Holding loses more than flippers take in every strategy. Hypebeasts", t, size=11))
-    out.append(text(LEFT, bottom + 53, "mostly buy during the drop, so a market maker ends up owing hoodies", t, size=11))
-    out.append(text(LEFT, bottom + 68, "just as the value jumps.", t, size=11))
+    out.append(text(LEFT, bottom + 53, "trade with the hype, so a market maker owes hoodies when the value", t, size=11))
+    out.append(text(LEFT, bottom + 68, "jumps and holds them when a drop flops.", t, size=11))
     h = bottom + 80
     return "\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" {FONT}>',
                       f'<rect width="{W}" height="{h}" fill="{t["surface"]}"/>', *out, "</svg>"])

@@ -6,3 +6,4 @@ node_modules/
 # internal working notes, kept local
 BRIEF.md
 NIGHT-LOG.md
+out/

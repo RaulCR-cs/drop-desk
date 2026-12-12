@@ -7,6 +7,7 @@ const P = {
   'sensible (wide in drop, lean vs inv)': (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv }),
   'wide $40':                 () => ({ spread: 40, lean: 0 }),
   'tight $2 + lean vs inv':   (s) => ({ spread: 2, lean: -0.6 * s.inv }),
+  'tuned bot (experiments/search.js)': DD.tunedBot,
 };
 for (const [name, pol] of Object.entries(P)) {
   const rs = []; for (let i = 1; i <= N; i++) rs.push(DD.simulate(i, pol));

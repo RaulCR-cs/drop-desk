@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 410" width="440" height="410" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect width="440" height="410" fill="#e0e2de"/>
+<text x="16.00" y="24.00" font-size="15" fill="#0f0f12" font-weight="600">Drop Desk: a strategy search found a hole in the game</text>
+<text x="16.00" y="43.00" font-size="11.5" fill="#4c5157">Average profit on 300 drops the search never trained on.</text>
+<text x="16.00" y="59.00" font-size="11.5" fill="#4c5157">The bar covers one standard deviation either side.</text>
+<text x="16.00" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">−$200</text>
+<text x="97.60" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">$200</text>
+<text x="179.20" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">$600</text>
+<text x="260.80" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">$1,000</text>
+<text x="342.40" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">$1,400</text>
+<text x="424.00" y="326.00" font-size="11" fill="#4c5157" text-anchor="middle">$1,800</text>
+<text x="16.00" y="96.00" font-size="12" fill="#0f0f12" font-weight="600">Before: the drop always went up</text>
+<line x1="16.00" x2="16.00" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="97.60" x2="97.60" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="179.20" x2="179.20" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="260.80" x2="260.80" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="342.40" x2="342.40" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="424.00" x2="424.00" y1="121" y2="143" stroke="#cdd1cc"/>
+<line x1="56.80" x2="56.80" y1="121" y2="143" stroke="#0f0f12" stroke-width="1.5"/>
+<text x="16.00" y="118.00" font-size="11.5" fill="#4c5157">Desk bot</text>
+<text x="424.00" y="118.00" font-size="11.5" fill="#0f0f12" text-anchor="end">avg +$77, lost 82 of 300</text>
+<rect x="42.77" y="126" width="59.51" height="12" fill="#a9b8be"/>
+<circle cx="72.52" cy="132" r="5" fill="#e0e2de" stroke="#0f0f12" stroke-width="2"/>
+<line x1="16.00" x2="16.00" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="97.60" x2="97.60" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="179.20" x2="179.20" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="260.80" x2="260.80" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="342.40" x2="342.40" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="424.00" x2="424.00" y1="161" y2="183" stroke="#cdd1cc"/>
+<line x1="56.80" x2="56.80" y1="161" y2="183" stroke="#0f0f12" stroke-width="1.5"/>
+<text x="16.00" y="158.00" font-size="11.5" fill="#4c5157">Best the search found</text>
+<text x="424.00" y="158.00" font-size="11.5" fill="#0f0f12" text-anchor="end">avg +$1,232, lost 1 of 300</text>
+<rect x="215.44" y="166" width="185.37" height="12" fill="#a9b8be"/>
+<circle cx="308.13" cy="172" r="5" fill="#e0e2de" stroke="#0f0f12" stroke-width="2"/>
+<text x="16.00" y="214.00" font-size="12" fill="#0f0f12" font-weight="600">After: about half of drops flop</text>
+<line x1="16.00" x2="16.00" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="97.60" x2="97.60" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="179.20" x2="179.20" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="260.80" x2="260.80" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="342.40" x2="342.40" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="424.00" x2="424.00" y1="239" y2="261" stroke="#cdd1cc"/>
+<line x1="56.80" x2="56.80" y1="239" y2="261" stroke="#0f0f12" stroke-width="1.5"/>
+<text x="16.00" y="236.00" font-size="11.5" fill="#4c5157">Desk bot</text>
+<text x="424.00" y="236.00" font-size="11.5" fill="#0f0f12" text-anchor="end">avg +$59, lost 97 of 300</text>
+<rect x="36.85" y="244" width="63.78" height="12" fill="#a9b8be"/>
+<circle cx="68.74" cy="250" r="5" fill="#e0e2de" stroke="#0f0f12" stroke-width="2"/>
+<line x1="16.00" x2="16.00" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="97.60" x2="97.60" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="179.20" x2="179.20" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="260.80" x2="260.80" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="342.40" x2="342.40" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="424.00" x2="424.00" y1="279" y2="301" stroke="#cdd1cc"/>
+<line x1="56.80" x2="56.80" y1="279" y2="301" stroke="#0f0f12" stroke-width="1.5"/>
+<text x="16.00" y="276.00" font-size="11.5" fill="#4c5157">Best the search found</text>
+<text x="424.00" y="276.00" font-size="11.5" fill="#0f0f12" text-anchor="end">avg +$117, lost 40 of 300</text>
+<rect x="59.65" y="284" width="42.08" height="12" fill="#a9b8be"/>
+<circle cx="80.69" cy="290" r="5" fill="#e0e2de" stroke="#0f0f12" stroke-width="2"/>
+<text x="16.00" y="350.00" font-size="11" fill="#4c5157">Before the fix, the best strategy bought 30 hoodies ahead of the drop</text>
+<text x="16.00" y="365.00" font-size="11" fill="#4c5157">and sat on them. Once drops could flop, that bet stopped paying, and</text>
+<text x="16.00" y="380.00" font-size="11" fill="#4c5157">the search settled on plain market making: wide in the drop, leaning</text>
+<text x="16.00" y="395.00" font-size="11" fill="#4c5157">hard against inventory.</text>
+</svg>

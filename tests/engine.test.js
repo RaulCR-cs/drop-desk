@@ -27,4 +27,21 @@ for (let seed = 1; seed <= 200; seed++) {
 }
 // 3. the same seed and strategy gives the same round twice
 assert.deepStrictEqual(DD.simulate(7, DD.deskBot), DD.simulate(7, DD.deskBot));
+// lessons always come out as real sentences
+for (let seed = 1; seed <= 200; seed++) for (const p of [...Object.values(pols), DD.tunedBot]) {
+  const l = DD.simulate(seed, p).lesson;
+  assert(l && !/NaN|undefined|Infinity/.test(l), `seed ${seed}: bad lesson "${l}"`);
+}
+// 4. drops go both ways, and the value falls in the ones that flop
+const rounds = Array.from({ length: 200 }, (_, i) => DD.newRound(i + 1));
+const flops = rounds.filter(s => s.flop).length;
+assert(flops > 70 && flops < 130, `expected about half of 200 drops to flop, got ${flops}`);
+// 5. the old exploit: load up on hoodies before the drop and hold them. It won every round when drops
+// always went up. Now it should lose money on average and lose plenty of rounds.
+const pileUp = (s, ph) => ({ spread: 2, lean: ph === 'pre' ? 15 : 15 - 0.4 * s.inv });
+const avg = (pol, f) => { let t = 0; for (let i = 301; i <= 600; i++) t += f(DD.simulate(i, pol)); return t / 300; };
+assert(avg(pileUp, r => r.profit) < 0, 'piling up before the drop should not pay on average');
+assert(avg(pileUp, r => +(r.profit < 0)) > 0.3, 'piling up before the drop should lose often');
+// 6. the tuned bot beats the desk bot on drops it was not tuned on (seeds 301 to 600)
+assert(avg(DD.tunedBot, r => r.profit) > avg(DD.deskBot, r => r.profit), 'tuned bot should beat the desk bot');
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);

@@ -16,8 +16,8 @@ To run it locally, open `index.html` in a browser. It's one file with no build s
 
 ## A round
 1. Pre-drop (0 to 20 s): calm. The hidden true value drifts around $120.
-2. Drop (20 to 40 s): hype hits. True value jumps $35 to $65 in 3 seconds, and three times as many traders show up.
-3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the jump (random, so holding inventory is a real risk).
+2. Drop (20 to 40 s): hype hits and three times as many traders show up. In about half of drops the true value jumps $35 to $65 in 3 seconds and hypebeasts mostly buy. In the other half the hype flops: the value falls by the same kind of amount and hypebeasts mostly sell. You can't tell which until the trades start.
+3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the move (random, so holding inventory is a real risk).
 
 Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both prices up or down, ±$30). Your centre price follows your read of the street price, which updates from trades.
 
@@ -28,14 +28,17 @@ End screen: true value revealed on the chart, final profit, grade A to F, one le
 
 | Strategy | Avg profit | Risk (sd) | Losing rounds | Avg max inventory |
 |---|---|---|---|---|
-| Tight $2, no lean | −$750 | $469 | 95% | 30 |
-| $10, no lean | −$158 | $465 | 57% | 28.4 |
-| $10, $26 in the drop, lean against inventory | +$69 | $172 | 31% | 7.8 |
-| Wide $40 | −$29 | $65 | 62% | 3.2 |
+| Tight $2, no lean | −$757 | $443 | 97% | 30 |
+| $10, no lean | −$165 | $414 | 62% | 28.4 |
+| Desk bot: $10, $26 in the drop, lean against inventory | +$80 | $138 | 26% | 7.7 |
+| Wide $40 | −$28 | $65 | 66% | 3.2 |
+| Tuned bot: $8, $40 in the drop, $9 after, hard lean | +$140 | $90 | 7% | 6.9 |
+
+The tuned bot was tuned on these same 300 drops, so its row flatters it. On 300 drops it never saw it averages +$116 (sd $101) and loses 12% of rounds, still about twice the desk bot.
 
 Tight spreads get picked off when hype hits. Very wide spreads scare everyone away. What wins is the middle: widen in the drop and lean against inventory. It's the same lesson as my market-maker simulation, turned into a game.
 
-Each tick now draws the same random numbers whatever you do, so one seed is one drop: the same true value and the same traders turning up. That makes two strategies on the same seed a fair comparison, and it's why these numbers moved a little from the first version.
+Each tick now draws the same random numbers whatever you do, so one seed is one drop: the same true value and the same traders turning up. That makes two strategies on the same seed a fair comparison, and it's one reason these numbers changed from the first version. The other is the flop change below.
 
 The end screen also splits your profit into three parts that add up exactly: the spread you earned from hypebeasts, what flippers took, and what you won or lost holding hoodies while the value moved. Over the same 300 rounds (`node experiments/attribution.js`, chart by `python chart_attribution.py`):
 
@@ -44,21 +47,36 @@ The end screen also splits your profit into three parts that add up exactly: the
   <img alt="Where each strategy's profit goes: spread from hypebeasts, lost to flippers, holding as price moved" src="assets/attribution.png" width="440">
 </picture>
 
-Holding costs more than flippers do in every strategy. Hypebeasts mostly buy during the drop, so a market maker ends up owing hoodies just as the value jumps.
+Holding costs more than flippers do in every strategy. Hypebeasts trade with the hype, so a market maker owes hoodies when the value jumps and holds them when a drop flops.
 
 Grade = final profit minus $8 for every hoodie of max inventory over 15. A 200+, B 100+, C 25+, D −75+, F below. If you hit the 30-hoodie limit, the best you can get is C, because a profit made while holding a huge position is mostly luck.
+
+## A strategy search broke the game
+I wanted to know how much better than my desk bot a strategy could get, so `experiments/search.js` hill climbs over nine numbers: spread, a fixed lean and how hard to lean against inventory, for each of the three phases. It scores a strategy by average profit minus half its standard deviation, tunes on seeds 1 to 300 and reports results on seeds 301 to 600, which it never saw.
+
+The first run found a hole. Back then the drop always went up, at a known time. The best strategy quoted a $3 spread with a $15 lean before the drop, bought 30 hoodies and held them through the jump. It made +$1,232 a round on the unseen drops and lost 1 of 300. The grade cap gave it a C every time, but the leaderboard sorts by profit, so it would have topped every board. Real market makers don't know ahead of time which way the news will go, so I counted it as a game bug.
+
+The fix is that drops can flop. I tried a 25% flop chance first and the search still bet on direction (sd $719). At 50% the bet is gone: the same pile up strategy now loses $882 a round on average and loses 64% of rounds (checked in `tests/engine.test.js`). The search settled on plain market making instead: spread $8 before the drop, $40 while hype is live, $9 after, leaning hard against inventory, and every fixed lean close to zero.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/search-dark.png">
+  <img alt="Average profit on 300 unseen drops. Before the fix the search's best made 1,232 dollars a round by piling up hoodies. After drops could flop, its best made 117 dollars against the desk bot's 59." src="assets/search.png" width="440">
+</picture>
+
+That strategy is in the game as the tuned bot. The end screen tells you what it made on your exact drop, next to the desk bot. Run it with `node experiments/search.js` (about 3 minutes) and draw the chart with `python chart_search.py`. `results/search-before.json` is the same search on the old engine, before flops.
 
 ## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
 - `engine.js`: the engine source. After editing it, run `node tools/inline.js` to copy it into `index.html`
 - `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a spread/lean grid search
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
-- `tests/engine.test.js`: engine checks over 200 seeds
+- `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
+- `tests/engine.test.js`: engine checks over 200 seeds, plus checks that drops flop about half the time, that piling up before the drop loses and that the tuned bot beats the desk bot on unseen drops
 - `tests/play.py`: Playwright plays seed 3 twice (tight vs sensible) on phone (light) and laptop (dark), checks the console, saves screenshots to `tests/out/`
 - `tests/nostorage.py`: checks the round still ends cleanly when localStorage is blocked
 - `tools/inline.js`: copies the engine into the page
-- `results/`: the saved profit split numbers
-- `assets/`: banner, gameplay GIF and the profit split chart
+- `results/`: the saved profit split and search numbers
+- `assets/`: banner, gameplay GIF, the profit split chart and the search chart
 
 The engine tests run on GitHub on every push.
 
@@ -71,3 +89,9 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 - [ ] Phone and laptop checked with no console errors. Done in a headless browser; it still needs a try on a real phone, including long-press to save the card.
 - [x] README
 - [x] Online on GitHub Pages
+- [x] Strategy search on unseen drops, the flop fix it led to, and a tuned bot on the end screen
+
+## Next steps
+- [ ] A new gameplay GIF. The current one was recorded before drops could flop.
+- [ ] Let the search read the trade flow (how many hypebeasts bought versus sold in the last few seconds), so it can guess a flop early. Then see if it beats the tuned bot.
+- [ ] A daily drop: everyone gets the same seed each day, so scores can be compared.
