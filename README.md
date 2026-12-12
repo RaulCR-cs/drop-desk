@@ -13,11 +13,11 @@ Play it: https://raulcr-cs.github.io/drop-desk/
 To run it locally, open `index.html` in a browser. It's one file with no build step and no server.
 
 ## A round
-1. **Pre-drop (0 to 20 s):** calm. The hidden true value drifts around $120.
-2. **Drop (20 to 40 s):** hype hits. True value jumps $35 to $65 in 3 seconds, and three times as many traders show up.
-3. **Cooldown (40 to 90 s):** hype fades. Value settles somewhere between half and 1.4× the jump (random, so holding inventory is a real risk).
+1. Pre-drop (0 to 20 s): calm. The hidden true value drifts around $120.
+2. Drop (20 to 40 s): hype hits. True value jumps $35 to $65 in 3 seconds, and three times as many traders show up.
+3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the jump (random, so holding inventory is a real risk).
 
-Controls: **Spread** (gap between your two prices, $2 to $40) and **Lean** (moves both prices up or down, ±$30). Your centre price follows your read of the street price, which updates from trades.
+Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both prices up or down, ±$30). Your centre price follows your read of the street price, which updates from trades.
 
 End screen: true value revealed on the chart, final profit, grade A to F, one lesson, a result card (long-press to save) and your top 5 rounds (saved in this browser only).
 
