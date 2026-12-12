@@ -1,6 +1,6 @@
 """Draws assets/attribution.svg and .png (plus -dark versions) from out/attribution.json.
 
-  node tests/attribution.js       # writes out/attribution.json (300 seeded rounds per strategy)
+  node experiments/attribution.js       # writes out/attribution.json (300 seeded rounds per strategy)
   python chart_attribution.py     # writes the SVGs and PNGs into assets/
 
 The chart is plain SVG built from the numbers. Playwright turns it into PNGs, 440px wide at 3x.

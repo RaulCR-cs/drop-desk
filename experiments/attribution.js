@@ -1,5 +1,5 @@
 // Splits each strategy's profit into three parts over many seeded rounds and saves out/attribution.json.
-//   node tests/attribution.js [rounds]
+//   node experiments/attribution.js [rounds]
 // Spread from hypebeasts: what you earned versus the true value on trades with hypebeasts.
 // Lost to flippers: the same thing on trades with flippers (always a loss).
 // Holding as price moved: hoodies held (or owed) times each move in the true value.
