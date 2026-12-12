@@ -57,6 +57,7 @@ Grade = final profit minus $8 for every hoodie of max inventory over 15. A 200+,
 - `tests/play.py`: Playwright plays seed 3 twice (tight vs sensible) on phone (light) and laptop (dark), checks the console, saves screenshots to `tests/out/`
 - `tests/nostorage.py`: checks the round still ends cleanly when localStorage is blocked
 - `tools/inline.js`: copies the engine into the page
+- `results/`: the saved profit split numbers
 - `assets/`: banner, gameplay GIF and the profit split chart
 
 The engine tests run on GitHub on every push.
