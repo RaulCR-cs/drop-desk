@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drop Desk</title>
 <meta name="description" content="A 90-second market-making game. You quote a buy and sell price for a limited hoodie drop, earn the spread from hypebeasts, and try not to get picked off by flippers.">
+<meta property="og:title" content="Drop Desk">
+<meta property="og:description" content="A 90-second market-making game. You quote a buy and sell price for a limited hoodie drop, earn the spread from hypebeasts, and try not to get picked off by flippers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raulcr-cs.github.io/drop-desk/">
+<meta property="og:image" content="https://raulcr-cs.github.io/drop-desk/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Same family as Fit Frequency: ecru / ink from my Pinterest boards, Instrument Serif headings, Archivo numbers and tags, Inter text, one cognac accent. */
-:root{color-scheme:light dark;--bg:light-dark(#ece7df,#141110);--ink:light-dark(#141213,#ece7df);--soft:light-dark(#e2dcd2,#211c19);--line:light-dark(#cfc7bb,#352e29);--mute:light-dark(#5c554e,#b3aa9f);--acc:light-dark(#80522a,#c9a265);--serif:"Instrument Serif",Georgia,serif}
+/* Same family as Fit Frequency: bone and sea, Instrument Serif headings, Archivo numbers and tags, Inter text, one sea accent. */
+:root{color-scheme:light dark;--bg:light-dark(#e0e2de,#111315);--ink:light-dark(#0f0f12,#e0e2de);--soft:light-dark(#d3d6d1,#1c1f22);--line:light-dark(#bfc4bf,#2f3438);--mute:light-dark(#4c5157,#a7aeb2);--acc:light-dark(#5f7a85,#99adb6);--serif:"Instrument Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -77,6 +83,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 .gradeline p{margin:4px 0 0;color:var(--mute)}
 .lesson{font:italic 400 clamp(23px,2.5vw,28px)/1.25 var(--serif);margin:0}
 .lesson:before{content:"";display:block;width:44px;height:6px;background:var(--acc);margin-bottom:10px}
+.split h3{font-size:24px;margin-bottom:2px}
+.split p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.split table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.split th,.split td{padding:7px 0;text-align:right;border-bottom:1.5px solid var(--line);vertical-align:baseline}
+.split th:first-child,.split td:first-child{text-align:left;padding-right:10px}
+.split thead th{font:600 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+.split td+td,.split th+th{width:6.2em;padding-left:8px}
+.split td+td{font:800 18px Archivo,sans-serif;white-space:nowrap}
+.split tr.tot td{border-bottom:0;border-top:1.5px solid var(--ink)}
+.split tr.tot td:first-child{font-weight:600}
+.split td small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.split .neg{color:var(--acc)}
 .cardwrap{background:var(--soft);border-radius:2px;overflow:hidden;max-width:420px}
 .cardwrap img{display:block;width:100%;height:auto}
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
@@ -141,6 +159,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
   <section class="end" id="end" hidden aria-label="Result">
     <div class="gradeline"><div class="grade" id="gGrade">B</div><div><h2 id="gProfit">+$0</h2><p id="gSub"></p></div></div>
     <p class="lesson" id="gLesson"></p>
+    <div class="split"><h3>Where your money came from</h3>
+      <p>Every dollar of final profit lands in one of these three rows. The desk bot played this exact drop: same true value, same traders.</p>
+      <table><thead><tr><th scope="col"></th><th scope="col">You</th><th scope="col">Desk bot</th></tr></thead><tbody id="splitBody"></tbody></table>
+      <p class="note" id="botNote" style="margin-top:8px"></p></div>
     <div class="row"><button class="btn" id="againBtn" type="button">Same drop again</button><button class="btn alt" id="newBtn" type="button">New drop</button></div>
     <div><div class="cardwrap"><img id="cardImg" alt="Your Drop Desk result card. Long-press or right-click to save."></div>
     <p class="hint">Long-press (phone) or right-click (laptop) the card to save it.</p></div>
@@ -178,18 +200,25 @@ const DD = (() => {
       tv: START, est: START, last: START, cash: 0, inv: 0, maxInv: 0,
       hist: [], trades: [],
       stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
-               shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0 }
+               shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0,
+               // where the profit came from (these three add up to the final profit exactly)
+               edgeHype: 0, edgeFlip: 0, hold: 0 }
     };
   }
 
   // c = { spread, lean } chosen by the player. Returns the trades that happened this tick.
   function step(s, c) {
     if (s.done) return [];
-    const r = s.r, ph = phaseOf(s.t), out = [];
+    const r = s.r, ph = phaseOf(s.t), out = [], tv0 = s.tv;
+    // Every tick draws the same random numbers in the same order, whatever the player does.
+    // So one seed is one drop: the same true value path and the same traders turning up,
+    // and two strategies on the same seed can be compared fairly.
+    const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
     if (ph === 'pre') s.tv += r.g() * 0.25;
     else if (ph === 'drop') s.tv += (s.t < DROP + 30 ? s.jump / 30 : 0) + r.g() * 1.1;
     else { const target = START + s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
+    s.stats.hold += s.inv * (s.tv - tv0);   // hoodies you held (or owed) when the value moved
     // 2. player's quotes
     const spread = Math.max(1, c.spread), mid = s.est + c.lean;
     const bid = Math.round((mid - spread / 2) * 100) / 100, ask = Math.round((mid + spread / 2) * 100) / 100;
@@ -198,18 +227,20 @@ const DD = (() => {
       const sign = side === 'buy' ? -1 : 1;
       s.inv += sign * qty; s.cash -= sign * qty * px; s.last = px;
       const t = { t: s.t, who, side, qty, px, tv: s.tv }; s.trades.push(t); out.push(t);
-      s.stats.edge += qty * (side === 'buy' ? px - s.tv : s.tv - px);
+      const e = qty * (side === 'buy' ? px - s.tv : s.tv - px);
+      s.stats.edge += e;
+      if (who === 'hype') s.stats.edgeHype += e; else s.stats.edgeFlip += e;
     };
     // 3. hypebeasts: random side, fewer when your spread is wide, and they won't pay silly prices
     const hRate = { pre: 0.22, drop: 0.7, cool: 0.3 }[ph] * Math.exp(-spread / SENS);
-    if (r() < hRate) {
-      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - r()) * 14;
-      if (r() < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
+    if (uHype < hRate) {
+      const buyP = { pre: 0.5, drop: 0.72, cool: 0.45 }[ph], tol = -Math.log(1 - uTol) * 14;
+      if (uSide < buyP) { if (canSell && ask < s.tv + tol) { trade('hype', 'buy', 1, ask); s.stats.hype++; } else if (!canSell) s.stats.limitHits++; }
       else { if (canBuy && bid > s.tv - tol) { trade('hype', 'sell', 1, bid); s.stats.hype++; } else if (!canBuy) s.stats.limitHits++; }
     }
     // 4. flippers: know the true value, only trade when your price is wrong
     const fRate = { pre: 0.05, drop: 0.32, cool: 0.08 }[ph];
-    if (r() < fRate) {
+    if (uFlip < fRate) {
       let side = null, gap = 0;
       if (s.tv > ask + 1 && canSell) { side = 'buy'; gap = s.tv - ask; }
       else if (s.tv < bid - 1 && canBuy) { side = 'sell'; gap = bid - s.tv; }
@@ -243,7 +274,13 @@ const DD = (() => {
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
-    if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
+    if (st.hold < -250 && st.hold < st.edgeFlip) {
+      const q = Math.abs(s.shortAtDropPeak), owed = s.shortAtDropPeak < 0;
+      lesson = `Holding cost you more than flippers did: $${Math.round(-st.hold)} against $${Math.round(-st.edgeFlip)}. ` +
+        (q >= 5 ? `Hypebeasts ${owed ? 'bought from' : 'sold to'} you in the drop, so you ${owed ? 'owed' : 'held'} ${q} hoodies as the value moved. ` : '') +
+        `Lean against your inventory to keep the pile small.`;
+    }
+    else if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
     else if (st.hype < 25)
       lesson = `${st.hype === 0 ? 'No hypebeasts' : st.hype === 1 ? 'Only 1 hypebeast' : 'Only ' + st.hype + ' hypebeasts'} traded with you. Your spread was so wide they went elsewhere. Bring it in so people actually trade with you.`;
@@ -258,8 +295,12 @@ const DD = (() => {
     else
       lesson = `You lost $${Math.round(-profit)}. Try a middle spread (around $10) and lean against your inventory.`;
     return { seed: s.seed, profit, maxInv: s.maxInv, endInv: s.inv, hype: st.hype, flip: st.flip, picked, pickedDrop: st.pickedLoss.drop,
-             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump };
+             avgSpread, grade, lesson, trueEnd: s.tv, jump: s.jump,
+             fromHype: st.edgeHype, fromFlip: st.edgeFlip, fromHold: st.hold };
   }
+
+  // The house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
+  const deskBot = (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv });
 
   function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
     const s = newRound(seed);
@@ -267,7 +308,7 @@ const DD = (() => {
     return result(s);
   }
 
-  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom };
+  return { TICKS, DROP, DROP_END, START, LIMIT, phaseOf, newRound, step, result, simulate, rngFrom, deskBot };
 })();
 /* ENGINE END */
 </script>
@@ -390,12 +431,30 @@ const DD = (() => {
     $('gProfit').textContent = money(r.profit, true);
     $('gSub').textContent = `Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
     $('gLesson').textContent = r.lesson;
+    const bot = DD.simulate(round.seed, DD.deskBot);
+    r.bot = bot.profit;
+    showSplit(r, bot);
     const rank = saveBoard(r);
     showBoard(rank);
     makeCard(r);
     $('panel').hidden = true; $('end').hidden = false;
     $('end').scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.__lastResult = r;
+  }
+
+  // ---- profit breakdown, you against the desk bot on the same seed ----
+  function showSplit(r, bot) {
+    const cell = v => `<td class="${Math.round(v) < 0 ? 'neg' : ''}">${money(v, true)}</td>`;
+    const rows = [
+      ['Spread from hypebeasts', 'what you earned on trades with them', 'fromHype'],
+      ['Lost to flippers', 'they only trade when your price is wrong', 'fromFlip'],
+      ['Holding as price moved', 'hoodies you held or owed as the value moved', 'fromHold'],
+    ];
+    $('splitBody').innerHTML = rows.map(([a, b, k]) => `<tr><td>${a}<small>${b}</small></td>${cell(r[k])}${cell(bot[k])}</tr>`).join('') +
+      `<tr class="tot"><td>Final profit</td>${cell(r.profit)}${cell(bot.profit)}</tr>`;
+    const d = Math.round(r.profit - bot.profit);
+    $('botNote').textContent = (d > 0 ? `You beat the bot by ${money(d)}.` : d < 0 ? `The bot beat you by ${money(-d)}.` : 'You tied with the bot.') +
+      ' It quotes a $10 spread, widens to $26 while hype is live, and leans against its inventory.';
   }
 
   // ---- leaderboard (localStorage, can fail in private mode) ----
@@ -418,23 +477,23 @@ const DD = (() => {
   // ---- shareable card (canvas -> img so long-press saves it) ----
   function makeCard(r) {
     const W = 1080, Hh = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
-    const g = cv.getContext('2d'), acc = '#80522a';
-    g.fillStyle = '#ece7df'; g.fillRect(0, 0, W, Hh);
-    g.fillStyle = '#141213'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
-    g.fillStyle = '#ece7df'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
+    const g = cv.getContext('2d'), acc = '#5f7a85';
+    g.fillStyle = '#e0e2de'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#0f0f12'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
+    g.fillStyle = '#e0e2de'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
     g.font = '400 150px "Instrument Serif", Georgia, serif'; g.fillText('Drop Desk', 66, 240);
     g.fillStyle = acc; g.font = '400 340px "Instrument Serif", Georgia, serif'; g.fillText(r.grade, 60, 630);
-    g.fillStyle = '#141213'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
-    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#5c554e';
+    g.fillStyle = '#0f0f12'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
+    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#4c5157';
     g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held · ${r.flip} flipper hits`, 334, 578);
     // mini chart
-    g.save(); g.fillStyle = '#e2dcd2'; g.fillRect(66, 670, W - 132, 380);
-    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#141213', mute: '#5c554e', line: '#cfc7bb', fs: 24 }); g.restore();
+    g.save(); g.fillStyle = '#d3d6d1'; g.fillRect(66, 670, W - 132, 380);
+    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#0f0f12', mute: '#4c5157', line: '#bfc4bf', fs: 24 }); g.restore();
     // lesson
     g.fillStyle = acc; g.fillRect(66, 1090, 60, 8);
-    g.fillStyle = '#141213'; g.font = '500 36px Inter, sans-serif';
+    g.fillStyle = '#0f0f12'; g.font = '500 36px Inter, sans-serif';
     wrap(g, r.lesson, 66, 1150, W - 132, 46, 3);
-    g.fillStyle = '#5c554e'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · can you beat it?`, 66, 1300);
+    g.fillStyle = '#4c5157'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · desk bot made ${money(r.bot, true)} · can you beat it?`, 66, 1300);
     $('cardImg').src = cv.toDataURL('image/png');
   }
   function wrap(g, text, x, y, maxW, lh, maxLines) {
