@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 539" width="440" height="539" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect width="440" height="539" fill="#111315"/>
+<text x="16.00" y="24.00" font-size="15" fill="#e0e2de" font-weight="600">Drop Desk: the flippers give the drop away</text>
+<text x="16.00" y="43.00" font-size="11.5" fill="#a7aeb2">Average profit on 300 drops no strategy was tuned on.</text>
+<text x="16.00" y="59.00" font-size="11.5" fill="#a7aeb2">The bar covers one standard deviation either side.</text>
+<line x1="16.00" x2="16.00" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="74.29" x2="74.29" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="190.86" x2="190.86" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="249.14" x2="249.14" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="307.43" x2="307.43" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="365.71" x2="365.71" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="424.00" x2="424.00" y1="89" y2="111" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="89" y2="111" stroke="#e0e2de" stroke-width="1.5"/>
+<text x="16.00" y="86.00" font-size="11.5" fill="#e0e2de" font-weight="600">Desk bot</text>
+<text x="424.00" y="86.00" font-size="11.5" fill="#e0e2de" text-anchor="end">avg +$59, lost 97 of 300</text>
+<rect x="75.58" y="94" width="182.22" height="12" fill="#56656b"/>
+<circle cx="166.68" cy="100" r="5" fill="#111315" stroke="#e0e2de" stroke-width="2"/>
+<line x1="16.00" x2="16.00" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="74.29" x2="74.29" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="190.86" x2="190.86" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="249.14" x2="249.14" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="307.43" x2="307.43" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="365.71" x2="365.71" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="424.00" x2="424.00" y1="129" y2="151" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="129" y2="151" stroke="#e0e2de" stroke-width="1.5"/>
+<text x="16.00" y="126.00" font-size="11.5" fill="#e0e2de" font-weight="600">Tuned bot</text>
+<text x="424.00" y="126.00" font-size="11.5" fill="#e0e2de" text-anchor="end">avg +$117, lost 37 of 300</text>
+<rect x="141.89" y="134" width="117.74" height="12" fill="#56656b"/>
+<circle cx="200.76" cy="140" r="5" fill="#111315" stroke="#e0e2de" stroke-width="2"/>
+<line x1="16.00" x2="16.00" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="74.29" x2="74.29" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="190.86" x2="190.86" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="249.14" x2="249.14" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="307.43" x2="307.43" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="365.71" x2="365.71" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="424.00" x2="424.00" y1="169" y2="191" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="169" y2="191" stroke="#e0e2de" stroke-width="1.5"/>
+<text x="16.00" y="166.00" font-size="11.5" fill="#e0e2de" font-weight="600">Flow bot: also reads the flippers</text>
+<text x="424.00" y="166.00" font-size="11.5" fill="#e0e2de" text-anchor="end">avg +$143, lost 30 of 300</text>
+<rect x="155.44" y="174" width="120.58" height="12" fill="#56656b"/>
+<circle cx="215.73" cy="180" r="5" fill="#111315" stroke="#e0e2de" stroke-width="2"/>
+<line x1="16.00" x2="16.00" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="74.29" x2="74.29" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="190.86" x2="190.86" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="249.14" x2="249.14" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="307.43" x2="307.43" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="365.71" x2="365.71" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="424.00" x2="424.00" y1="209" y2="231" stroke="#2c2622"/>
+<line x1="132.57" x2="132.57" y1="209" y2="231" stroke="#e0e2de" stroke-width="1.5"/>
+<text x="16.00" y="206.00" font-size="11.5" fill="#a7aeb2">Knows the direction once the drop starts</text>
+<text x="424.00" y="206.00" font-size="11.5" fill="#e0e2de" text-anchor="end">avg +$223, lost 36 of 300</text>
+<rect x="152.83" y="214" width="219.28" height="12" fill="none" stroke="#56656b" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="262.47" cy="220" r="5" fill="#111315" stroke="#e0e2de" stroke-width="2"/>
+<text x="74.29" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">−$100</text>
+<text x="132.57" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$0</text>
+<text x="190.86" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$100</text>
+<text x="249.14" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$200</text>
+<text x="307.43" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$300</text>
+<text x="365.71" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$400</text>
+<text x="424.00" y="242.00" font-size="11" fill="#a7aeb2" text-anchor="middle">$500</text>
+<text x="16.00" y="260.00" font-size="11" fill="#a7aeb2">The last row is a ceiling no player can reach: it's told the answer.</text>
+<text x="16.00" y="292.00" font-size="13" fill="#e0e2de" font-weight="600">How soon the flippers call it</text>
+<text x="16.00" y="309.00" font-size="11" fill="#a7aeb2">Net flipper trades since the drop began, tuned bot's prices, 300 drops.</text>
+<rect x="16" y="321" width="11" height="11" fill="#99adb6"/>
+<text x="32.00" y="330.00" font-size="11" fill="#a7aeb2">Pointed the right way</text>
+<rect x="163.6" y="321" width="11" height="11" fill="#2c2622"/>
+<text x="179.60" y="330.00" font-size="11" fill="#a7aeb2">No flipper trades yet</text>
+<text x="16.00" y="355.00" font-size="11" fill="#a7aeb2">0.5 s in</text>
+<rect x="86.00" y="344" width="0.00" height="14" fill="#99adb6"/>
+<rect x="86.00" y="344" width="304.00" height="14" fill="#2c2622"/>
+<text x="424.00" y="355.00" font-size="11" fill="#e0e2de" text-anchor="end">0</text>
+<text x="16.00" y="377.00" font-size="11" fill="#a7aeb2">1 s in</text>
+<rect x="86.00" y="366" width="13.17" height="14" fill="#99adb6"/>
+<rect x="99.17" y="366" width="290.83" height="14" fill="#2c2622"/>
+<text x="424.00" y="377.00" font-size="11" fill="#e0e2de" text-anchor="end">13</text>
+<text x="16.00" y="399.00" font-size="11" fill="#a7aeb2">1.5 s in</text>
+<rect x="86.00" y="388" width="88.16" height="14" fill="#99adb6"/>
+<rect x="174.16" y="388" width="215.84" height="14" fill="#2c2622"/>
+<text x="424.00" y="399.00" font-size="11" fill="#e0e2de" text-anchor="end">87</text>
+<text x="16.00" y="421.00" font-size="11" fill="#a7aeb2">2 s in</text>
+<rect x="86.00" y="410" width="185.44" height="14" fill="#99adb6"/>
+<rect x="271.44" y="410" width="118.56" height="14" fill="#2c2622"/>
+<text x="424.00" y="421.00" font-size="11" fill="#e0e2de" text-anchor="end">183</text>
+<text x="16.00" y="443.00" font-size="11" fill="#a7aeb2">3 s in</text>
+<rect x="86.00" y="432" width="271.57" height="14" fill="#99adb6"/>
+<rect x="357.57" y="432" width="32.43" height="14" fill="#2c2622"/>
+<text x="424.00" y="443.00" font-size="11" fill="#e0e2de" text-anchor="end">268</text>
+<text x="16.00" y="465.00" font-size="11" fill="#a7aeb2">5 s in</text>
+<rect x="86.00" y="454" width="282.72" height="14" fill="#99adb6"/>
+<rect x="368.72" y="454" width="21.28" height="14" fill="#2c2622"/>
+<text x="424.00" y="465.00" font-size="11" fill="#e0e2de" text-anchor="end">279</text>
+<text x="16.00" y="490.00" font-size="11" fill="#a7aeb2">They pointed the wrong way 0 times. Flippers only trade when your</text>
+<text x="16.00" y="505.00" font-size="11" fill="#a7aeb2">price is wrong, so their side tells you which way it's wrong. The flow</text>
+<text x="16.00" y="520.00" font-size="11" fill="#a7aeb2">bot moves its prices $8 per net flipper buy while hype is live.</text>
+</svg>

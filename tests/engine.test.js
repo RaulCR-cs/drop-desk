@@ -28,7 +28,7 @@ for (let seed = 1; seed <= 200; seed++) {
 // 3. the same seed and strategy gives the same round twice
 assert.deepStrictEqual(DD.simulate(7, DD.deskBot), DD.simulate(7, DD.deskBot));
 // lessons always come out as real sentences
-for (let seed = 1; seed <= 200; seed++) for (const p of [...Object.values(pols), DD.tunedBot]) {
+for (let seed = 1; seed <= 200; seed++) for (const p of [...Object.values(pols), DD.tunedBot, DD.flowBot]) {
   const l = DD.simulate(seed, p).lesson;
   assert(l && !/NaN|undefined|Infinity/.test(l), `seed ${seed}: bad lesson "${l}"`);
 }
@@ -44,4 +44,13 @@ assert(avg(pileUp, r => r.profit) < 0, 'piling up before the drop should not pay
 assert(avg(pileUp, r => +(r.profit < 0)) > 0.3, 'piling up before the drop should lose often');
 // 6. the tuned bot beats the desk bot on drops it was not tuned on (seeds 301 to 600)
 assert(avg(DD.tunedBot, r => r.profit) > avg(DD.deskBot, r => r.profit), 'tuned bot should beat the desk bot');
+// 7. reading the flippers pays: the flow bot beats the tuned bot on unseen drops
+assert(avg(DD.flowBot, r => r.profit) > avg(DD.tunedBot, r => r.profit) + 10, 'flow bot should beat the tuned bot');
+// 8. flipper flow since the drop never points the wrong way by 3 seconds in (the tuned bot's quotes, unseen seeds)
+for (let seed = 301; seed <= 600; seed++) {
+  const s = DD.newRound(seed);
+  while (s.t < DD.DROP + 30) DD.step(s, DD.tunedBot(s, DD.phaseOf(s.t)));
+  const net = DD.flipFlow(s, 30);
+  assert(net === 0 || Math.sign(net) === s.dir, `seed ${seed}: flippers pointed the wrong way`);
+}
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);

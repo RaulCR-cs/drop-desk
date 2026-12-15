@@ -141,13 +141,33 @@ const DD = (() => {
   const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
                                  cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
+  // Net hoodies flippers bought from you over the last 5 seconds (negative when they sold more).
+  // Flippers know the true value, so they buy when your price is too low and sell when it's too high.
+  // experiments/flow.js found this is the one live signal worth reading. Hypebeast flow added nothing.
+  function flipFlow(s, window = 50) {
+    let n = 0;
+    for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
+      const tr = s.trades[i];
+      if (tr.who === 'flip') n += tr.side === 'buy' ? tr.qty : -tr.qty;
+    }
+    return n;
+  }
+
+  // The strategy experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
+  // $8 for every hoodie flippers bought from it in the last 5 seconds while hype is live ($3.70 after).
+  const flowBot = (s, ph) => {
+    const f = flipFlow(s);
+    return ({ pre: { spread: 8, lean: -1.5 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv + 8 * f },
+              cool: { spread: 8, lean: -0.6 - 0.27 * s.inv + 3.7 * f } })[ph];
+  };
+
   function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
     const s = newRound(seed);
     while (!s.done) step(s, policy(s, phaseOf(s.t)));
     return result(s);
   }
 
-  return { TICKS, DROP, DROP_END, START, LIMIT, cfg, phaseOf, newRound, step, result, simulate, rngFrom, deskBot, tunedBot };
+  return { TICKS, DROP, DROP_END, START, LIMIT, cfg, phaseOf, newRound, step, result, simulate, rngFrom, deskBot, tunedBot, flipFlow, flowBot };
 })();
 /* ENGINE END */
 if (typeof module !== 'undefined') module.exports = DD;

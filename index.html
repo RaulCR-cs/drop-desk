@@ -348,13 +348,33 @@ const DD = (() => {
   const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
                                  cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
+  // Net hoodies flippers bought from you over the last 5 seconds (negative when they sold more).
+  // Flippers know the true value, so they buy when your price is too low and sell when it's too high.
+  // experiments/flow.js found this is the one live signal worth reading. Hypebeast flow added nothing.
+  function flipFlow(s, window = 50) {
+    let n = 0;
+    for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
+      const tr = s.trades[i];
+      if (tr.who === 'flip') n += tr.side === 'buy' ? tr.qty : -tr.qty;
+    }
+    return n;
+  }
+
+  // The strategy experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
+  // $8 for every hoodie flippers bought from it in the last 5 seconds while hype is live ($3.70 after).
+  const flowBot = (s, ph) => {
+    const f = flipFlow(s);
+    return ({ pre: { spread: 8, lean: -1.5 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv + 8 * f },
+              cool: { spread: 8, lean: -0.6 - 0.27 * s.inv + 3.7 * f } })[ph];
+  };
+
   function simulate(seed, policy) {        // run a full round with a policy(state) -> {spread, lean}
     const s = newRound(seed);
     while (!s.done) step(s, policy(s, phaseOf(s.t)));
     return result(s);
   }
 
-  return { TICKS, DROP, DROP_END, START, LIMIT, cfg, phaseOf, newRound, step, result, simulate, rngFrom, deskBot, tunedBot };
+  return { TICKS, DROP, DROP_END, START, LIMIT, cfg, phaseOf, newRound, step, result, simulate, rngFrom, deskBot, tunedBot, flipFlow, flowBot };
 })();
 /* ENGINE END */
 </script>
@@ -424,9 +444,18 @@ const DD = (() => {
     $('pnl').textContent = money(s.done ? s.cash + s.inv * s.tv : s.cash + s.inv * s.last, true);
     $('alert').textContent = Math.abs(s.inv) >= DD.LIMIT ? `At your limit (${DD.LIMIT}). Lean ${s.inv > 0 ? 'down' : 'up'} to trade again.`
       : big ? `${s.inv > 0 ? 'Holding' : 'Owing'} ${Math.abs(s.inv)} hoodies. Lean ${s.inv > 0 ? 'down' : 'up'}.`
-      : ph === 'drop' && !s.done ? 'Hype is here. Nobody knows the real price.' : '';
+      : tape(s, ph);
     $('feed').innerHTML = feed.map(t => `<li class="${t.who}">${t.who === 'flip' ? 'Flipper' : 'Hypebeast'} ${t.side === 'buy' ? 'bought' : 'sold'} ${t.qty} at ${money(t.px)}</li>`).join('');
     showQuote(); drawChart();
+  }
+
+  // Flippers know the true value, so which way they trade gives the drop away (experiments/tell.js).
+  function tape(s, ph) {
+    if (s.done || ph === 'pre') return '';
+    const f = DD.flipFlow(s), n = Math.abs(f);
+    if (f > 0) return `Flippers bought ${n} off you in the last 5 s. The value is above your price.`;
+    if (f < 0) return `Flippers sold you ${n} in the last 5 s. The value is below your price.`;
+    return ph === 'drop' ? 'Hype is here. Watch which way the flippers trade.' : '';
   }
 
   // ---- chart ----
@@ -477,9 +506,9 @@ const DD = (() => {
     $('gProfit').textContent = money(r.profit, true);
     $('gSub').textContent = `${r.flop ? 'The hype flopped and the value fell' : 'The hype held and the value jumped'}. Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
     $('gLesson').textContent = r.lesson;
-    const bot = DD.simulate(round.seed, DD.deskBot), tuned = DD.simulate(round.seed, DD.tunedBot);
-    r.bot = bot.profit; r.tuned = tuned.profit;
-    showSplit(r, bot, tuned);
+    const bot = DD.simulate(round.seed, DD.deskBot), tuned = DD.simulate(round.seed, DD.tunedBot), flow = DD.simulate(round.seed, DD.flowBot);
+    r.bot = bot.profit; r.tuned = tuned.profit; r.flow = flow.profit;
+    showSplit(r, bot, tuned, flow);
     const rank = saveBoard(r);
     showBoard(rank);
     makeCard(r);
@@ -489,7 +518,7 @@ const DD = (() => {
   }
 
   // ---- profit breakdown, you against the desk bot on the same seed ----
-  function showSplit(r, bot, tuned) {
+  function showSplit(r, bot, tuned, flow) {
     const cell = v => `<td class="${Math.round(v) < 0 ? 'neg' : ''}">${money(v, true)}</td>`;
     const rows = [
       ['Spread from hypebeasts', 'what you earned on trades with them', 'fromHype'],
@@ -502,7 +531,8 @@ const DD = (() => {
     $('botNote').textContent = (d > 0 ? `You beat the bot by ${money(d)}.` : d < 0 ? `The bot beat you by ${money(-d)}.` : 'You tied with the bot.') +
       ' It quotes a $10 spread, widens to $26 while hype is live, and leans against its inventory.' +
       ` A harder bot, tuned by a search over 300 practice drops, made ${money(tuned.profit, true)} here.` +
-      (r.profit > tuned.profit ? ' You beat that one too.' : '');
+      ` The hardest one also moves its prices toward wherever the flippers are trading, and made ${money(flow.profit, true)}.` +
+      (r.profit > Math.max(tuned.profit, flow.profit) ? ' You beat both.' : r.profit > tuned.profit ? ' You beat the tuned one.' : '');
   }
 
   // ---- leaderboard (localStorage, can fail in private mode) ----

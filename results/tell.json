@@ -1,0 +1,68 @@
+{
+ "seeds": [
+  301,
+  600
+ ],
+ "strategy": "tuned bot",
+ "rows": [
+  {
+   "seconds": 0.5,
+   "right": 0,
+   "wrong": 0,
+   "silent": 300
+  },
+  {
+   "seconds": 1,
+   "right": 13,
+   "wrong": 0,
+   "silent": 287
+  },
+  {
+   "seconds": 1.5,
+   "right": 87,
+   "wrong": 0,
+   "silent": 213
+  },
+  {
+   "seconds": 2,
+   "right": 183,
+   "wrong": 0,
+   "silent": 117
+  },
+  {
+   "seconds": 3,
+   "right": 268,
+   "wrong": 0,
+   "silent": 32
+  },
+  {
+   "seconds": 5,
+   "right": 279,
+   "wrong": 0,
+   "silent": 21
+  },
+  {
+   "seconds": 10,
+   "right": 279,
+   "wrong": 0,
+   "silent": 21
+  }
+ ],
+ "bots": {
+  "deskBot": {
+   "profit": 58.52525536307717,
+   "sd": 156.31305407344152,
+   "lose": 0.3233333333333333
+  },
+  "tunedBot": {
+   "profit": 116.99564830617042,
+   "sd": 101.00586514375567,
+   "lose": 0.12333333333333334
+  },
+  "flowBot": {
+   "profit": 142.66966905595027,
+   "sd": 103.44225334115798,
+   "lose": 0.1
+  }
+ }
+}

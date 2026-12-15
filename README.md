@@ -34,7 +34,7 @@ End screen: true value revealed on the chart, final profit, grade A to F, one le
 | Wide $40 | −$28 | $65 | 66% | 3.2 |
 | Tuned bot: $8, $40 in the drop, $9 after, hard lean | +$140 | $90 | 7% | 6.9 |
 
-The tuned bot was tuned on these same 300 drops, so its row flatters it. On 300 drops it never saw it averages +$116 (sd $101) and loses 12% of rounds, still about twice the desk bot.
+The tuned bot was tuned on these same 300 drops, so its row flatters it. On 300 drops it never saw it averages +$117 (sd $101) and loses 12% of rounds, still about twice the desk bot.
 
 Tight spreads get picked off when hype hits. Very wide spreads scare everyone away. What wins is the middle: widen in the drop and lean against inventory. It's the same lesson as my market-maker simulation, turned into a game.
 
@@ -65,6 +65,26 @@ The fix is that drops can flop. I tried a 25% flop chance first and the search s
 
 That strategy is in the game as the tuned bot. The end screen tells you what it made on your exact drop, next to the desk bot. Run it with `node experiments/search.js` (about 3 minutes) and draw the chart with `python chart_search.py`. `results/search-before.json` is the same search on the old engine, before flops.
 
+## The flippers give the drop away
+The tuned bot still loses 37 of the 300 unseen drops. It never tries to work out which way a drop is going, it just waits for its read of the price to catch up. So I gave the search one more input: which way traders have been trading in the last 5 seconds. I counted hypebeasts and flippers separately, since the chart marks every trade as one or the other and a player could do the same. `experiments/flow.js` runs the same search as before with those two extra numbers per phase.
+
+It only used the flippers. Switching off the hypebeast signal changed nothing (+$143 either way on the unseen drops), and switching off the flipper signal dropped it to +$119. Flippers only trade when your price is wrong, so whichever side they take tells you which way it's wrong. Hypebeasts trade at random, and at a $40 spread barely any of them turn up in the drop anyway.
+
+`experiments/tell.js` checks how fast that shows. Playing the tuned bot on 300 unseen drops, flippers had bought more than they sold (or the other way round) 2 seconds into the drop in 183 of them, and 3 seconds in for 268. They never once pointed the wrong way. In the other 21 drops no flipper traded with the tuned bot in the first 10 seconds.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png">
+  <img alt="Average profit on 300 unseen drops: desk bot 59 dollars, tuned bot 117, flow bot 143, and 223 for a strategy told the direction once the drop starts. Below, how many of the 300 drops the flippers had called right by each second: 13 after 1 second, 183 after 2, 268 after 3, never wrong." src="assets/flow.png" width="440">
+</picture>
+
+The game now has this as the flow bot: the tuned bot's spreads, plus moving both prices $8 for every hoodie flippers bought from it in the last 5 seconds while hype is live ($3.70 after). On the 300 unseen drops it makes +$143 against the tuned bot's +$117, loses 30 rounds instead of 37 and beats it on 207 of the 300 drops. The end screen says what it made on your drop.
+
+To see how much is left on the table, the search also ran with a cheat: a strategy that's told the direction the moment the drop starts. That made +$223. So reading the flippers gets about a quarter of the way from the tuned bot to perfect knowledge. Told the direction before the drop, the search goes back to piling up hoodies and makes +$1,218, which is the same hole the flops closed.
+
+While you play, the line under the sliders now tells you what the flippers just did ("Flippers sold you 3 in the last 5 s. The value is below your price."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
+
+Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, then `python chart_flow.py`.
+
 ## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
 - `banner.webp`, `banner-phone.webp`: smaller copies of the Blender banner for the page header (the phone one is a tighter crop)
@@ -73,12 +93,13 @@ That strategy is in the game as the tuned bot. The end screen tells you what it 
 - `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a spread/lean grid search
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
 - `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
-- `tests/engine.test.js`: engine checks over 200 seeds, plus checks that drops flop about half the time, that piling up before the drop loses and that the tuned bot beats the desk bot on unseen drops
+- `experiments/flow.js`, `experiments/tell.js`, `chart_flow.py`: the search with trade flow, how soon flippers call the drop, and their chart
+- `tests/engine.test.js`: engine checks over 200 seeds, plus checks that drops flop about half the time, that piling up before the drop loses, that the tuned bot beats the desk bot on unseen drops, that the flow bot beats the tuned bot, and that flipper trades never point the wrong way 3 seconds into a drop
 - `tests/play.py`: Playwright plays seed 3 twice (tight vs sensible) on phone (light) and laptop (dark), checks the console, saves screenshots to `tests/out/`
 - `tests/nostorage.py`: checks the round still ends cleanly when localStorage is blocked
 - `tools/inline.js`: copies the engine into the page
-- `results/`: the saved profit split and search numbers
-- `assets/`: banner, gameplay GIF, the profit split chart and the search chart
+- `results/`: the saved profit split, search, flow and tell numbers
+- `assets/`: banner, gameplay GIF and the three charts
 
 The engine tests run on GitHub on every push.
 
@@ -92,8 +113,10 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 - [x] README
 - [x] Online on GitHub Pages
 - [x] Strategy search on unseen drops, the flop fix it led to, and a tuned bot on the end screen
+- [x] Flow bot that reads the flippers, plus a live line telling the player what flippers just did
 
 ## Next steps
 - [ ] A new gameplay GIF. The current one was recorded before drops could flop.
-- [ ] Let the search read the trade flow (how many hypebeasts bought versus sold in the last few seconds), so it can guess a flop early. Then see if it beats the tuned bot.
+- [x] Let the search read the trade flow, so it can guess a flop early. It beat the tuned bot, using the flippers only.
+- [ ] Flippers that hide. If some flippers trade in small pieces or wait, does the flow bot's edge disappear, and does the live hint start to mislead?
 - [ ] A daily drop: everyone gets the same seed each day, so scores can be compared.
