@@ -67,6 +67,8 @@ That strategy is in the game as the tuned bot. The end screen tells you what it 
 
 ## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
+- `banner.webp`, `banner-phone.webp`: smaller copies of the Blender banner for the page header (the phone one is a tighter crop)
+- `og.png`: link preview image
 - `engine.js`: the engine source. After editing it, run `node tools/inline.js` to copy it into `index.html`
 - `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a spread/lean grid search
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
