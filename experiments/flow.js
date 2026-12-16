@@ -1,14 +1,10 @@
 // can a strategy spot a flop early by reading the trades? and what would knowing for sure be worth?
 //   node experiments/flow.js [evals]
-// all of these start from the tuned bot and get searched the same way as experiments/search.js
-// (tune on seeds 1 to 300, report on 301 to 600, score = average profit minus half the sd):
-//   tuned:  the tuned bot's nine numbers, searched again so it gets as many tries as the others
-//   flow:   same nine numbers, plus for each phase a lean per net hypebeast buy and per net flipper buy
-//           over the last 5 seconds. the trade feed shows both so a player could do this too.
-//   peek:   the nine numbers plus a lean in the real direction of the drop for each phase. no player
-//           can know that, it's just the most reading the direction could ever be worth.
-//   peekDrop: same, but it only finds out the direction once the drop starts, so it can't load up
-//           beforehand. fairer ceiling for something that reads the trades.
+// each one starts from the tuned bot, tuned on seeds 1 to 300 and scored on 301 to 600 like search.js:
+//   tuned: the tuned bot searched again so it gets as many tries
+//   flow: also leans on what hypebeasts and flippers bought in the last 5 seconds
+//   peek: cheats and knows which way the drop goes, the most reading could ever be worth
+//   peekDrop: same but only finds out once the drop starts
 //   KINDS=peekDrop node experiments/flow.js reruns just some of them and keeps the rest of results/flow.json.
 // saves results/flow.json
 const fs = require('fs'), path = require('path');

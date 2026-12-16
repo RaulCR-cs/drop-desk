@@ -1,11 +1,11 @@
-"""draws assets/flow.svg and .png (plus -dark versions): what reading the flippers is worth
+"""draws assets/flow.svg and .png (plus dark ones): what reading the flippers is worth
 
-  node experiments/flow.js              # writes results/flow.json (about 12 minutes)
-  node experiments/tell.js              # writes results/tell.json
-  python chart_flow.py                  # writes the SVGs and PNGs into assets/
+  node experiments/flow.js              # about 12 minutes
+  node experiments/tell.js
+  python chart_flow.py
 
-top: the game's three bots and the best peeking strategy from the search, average profit on the 300 test seeds (301 to 600) nothing trained on.
-bottom: how fast the flippers' trades give away which way the drop's going.
+top is the three bots plus the best peeking one on the test seeds (301 to 600).
+bottom is how fast the flippers give away which way the drop's going.
 """
 import json
 import pathlib

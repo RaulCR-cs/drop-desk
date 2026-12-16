@@ -40,7 +40,7 @@ def svg(before, after, t):
         name, m = val
         lost = round(m["lose"] * 300)
         cy = yy + 14
-        # grid and zero lines only next to the bar so they never cross the labels
+        # keep the grid away from the labels
         for v in ticks:
             out.append(f'<line x1="{x(v):.2f}" x2="{x(v):.2f}" y1="{cy - 11}" y2="{cy + 11}" stroke="{t["grid"]}"/>')
         out.append(f'<line x1="{x(0):.2f}" x2="{x(0):.2f}" y1="{cy - 11}" y2="{cy + 11}" stroke="{t["base"]}" stroke-width="1.5"/>')

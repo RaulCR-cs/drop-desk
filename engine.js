@@ -7,7 +7,7 @@ const DD = (() => {
   // chance the hype flops and the value drops instead of jumping. without it the drop always
   // went up at a known time and loading up on hoodies beforehand won every round (experiments/search.js).
   const cfg = { flop: 0.5 };
-  function rngFrom(seed) {               // mulberry32: small seeded random
+  function rngFrom(seed) {               // seeded random
     let a = seed >>> 0;
     const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     r.g = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
@@ -26,7 +26,7 @@ const DD = (() => {
       hist: [], trades: [],
       stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
                shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0,
-               // where the profit came from (these three add up to the final profit exactly)
+               // where the profit came from, adds up to the final profit
                edgeHype: 0, edgeFlip: 0, hold: 0 }
     };
   }
@@ -35,9 +35,7 @@ const DD = (() => {
   function step(s, c) {
     if (s.done) return [];
     const r = s.r, ph = phaseOf(s.t), out = [], tv0 = s.tv;
-    // every tick draws the same random numbers in the same order whatever the player does,
-    // so one seed = one drop: same true value path, same traders turning up,
-    // and two strategies on the same seed can be compared fairly.
+    // same random numbers every tick whatever the player does, so a seed is always the same drop
     const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
     if (ph === 'pre') s.tv += r.g() * 0.25;
@@ -141,9 +139,8 @@ const DD = (() => {
   const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
                                  cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
-  // net hoodies flippers bought from you over the last 5 seconds (negative if they sold more).
-  // flippers know the true value, so they buy when your price is too low and sell when it's too high.
-  // experiments/flow.js found this is the only live signal worth reading, hypebeast flow added nothing.
+  // net hoodies flippers bought off you in the last 5 seconds. they know the true value so this is the tell
+  // hypebeast flow added nothing (experiments/flow.js)
   function flipFlow(s, window = 50) {
     let n = 0;
     for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
