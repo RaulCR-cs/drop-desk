@@ -1,10 +1,10 @@
-// Searches for a better market making strategy than the desk bot, then checks it on rounds it never saw.
+// looks for a better market making strategy than the desk bot, then checks it on rounds it never saw.
 //   node experiments/search.js [evals]
-// A strategy sets three numbers for each phase (pre-drop, drop, cooldown):
+// a strategy sets three numbers for each phase (pre-drop, drop, cooldown):
 //   spread, a fixed lean (move both prices up or down) and how hard to lean against inventory.
-// It is tuned on seeds 1 to 300 and tested on seeds 301 to 600, so a strategy that only
-// memorised the training drops would show up as a big drop in profit on the test seeds.
-// Saves results/search.json.
+// tuned on seeds 1 to 300, tested on 301 to 600, so a strategy that just
+// memorised the training drops would show up as a big profit drop on the test seeds.
+// saves results/search.json
 const fs = require('fs'), path = require('path');
 const DD = require('../engine.js');
 const EVALS = +process.argv[2] || 1500;
@@ -23,7 +23,7 @@ function score(pol, [a, b]) {
            hype: mean(rs.map(r => r.fromHype)), flip: mean(rs.map(r => r.fromFlip)), hold: mean(rs.map(r => r.fromHold)),
            gradeAB: mean(rs.map(r => +'AB'.includes(r.grade))) };
 }
-// the target: average profit, minus half the spread of outcomes so a lucky gamble doesn't win
+// the target: average profit minus half the spread of outcomes, so a lucky gamble doesn't win
 const target = m => m.profit - 0.5 * m.sd;
 
 // start from the desk bot and hill climb with shrinking random nudges (seeded, so reruns match)

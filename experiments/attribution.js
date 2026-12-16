@@ -1,8 +1,8 @@
-// Splits each strategy's profit into three parts over many seeded rounds and saves results/attribution.json.
+// splits each strategy's profit into three parts over lots of seeded rounds, saves results/attribution.json
 //   node experiments/attribution.js [rounds]
-// Spread from hypebeasts: what you earned versus the true value on trades with hypebeasts.
-// Lost to flippers: the same thing on trades with flippers (always a loss).
-// Holding as price moved: hoodies held (or owed) times each move in the true value.
+// spread from hypebeasts: what you made vs the true value on trades with hypebeasts.
+// lost to flippers: same thing on trades with flippers (always a loss).
+// holding as price moved: hoodies held (or owed) times each move in the true value.
 const fs = require('fs'), path = require('path');
 const DD = require('../engine.js');
 const N = +process.argv[2] || 300;

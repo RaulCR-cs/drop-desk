@@ -1,4 +1,4 @@
-// Runs many seeded rounds per strategy and prints average results.  node experiments/tune.js [rounds]
+// runs lots of seeded rounds per strategy and prints the averages.  node experiments/tune.js [rounds]
 const DD = require('../engine.js');
 const N = +process.argv[2] || 300;
 const P = {

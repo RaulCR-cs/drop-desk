@@ -1,10 +1,10 @@
-"""Draws assets/search.svg and .png (plus -dark versions): the strategy search before and after drops could flop.
+"""draws assets/search.svg and .png (plus -dark versions): the strategy search before and after drops could flop
 
   node experiments/search.js            # writes results/search.json (drops can flop)
   python chart_search.py                # writes the SVGs and PNGs into assets/
 
-results/search-before.json is the same search run on the engine from before flops were added.
-Every number on the chart is from the 300 test seeds (301 to 600), which the search never saw.
+results/search-before.json is the same search on the engine from before flops existed.
+every number on the chart is from the 300 test seeds (301 to 600), which the search never saw.
 """
 import json
 import pathlib
@@ -40,7 +40,7 @@ def svg(before, after, t):
         name, m = val
         lost = round(m["lose"] * 300)
         cy = yy + 14
-        # grid and zero lines only beside the bar, so they never cross the labels
+        # grid and zero lines only next to the bar so they never cross the labels
         for v in ticks:
             out.append(f'<line x1="{x(v):.2f}" x2="{x(v):.2f}" y1="{cy - 11}" y2="{cy + 11}" stroke="{t["grid"]}"/>')
         out.append(f'<line x1="{x(0):.2f}" x2="{x(0):.2f}" y1="{cy - 11}" y2="{cy + 11}" stroke="{t["base"]}" stroke-width="1.5"/>')

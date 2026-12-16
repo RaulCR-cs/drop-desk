@@ -1,10 +1,9 @@
-"""Draws assets/attribution.svg and .png (plus -dark versions) from results/attribution.json.
+"""draws assets/attribution.svg and .png (plus -dark versions) from results/attribution.json
 
   node experiments/attribution.js       # writes results/attribution.json (300 seeded rounds per strategy)
   python chart_attribution.py     # writes the SVGs and PNGs into assets/
 
-The chart is plain SVG built from the numbers. Playwright turns it into PNGs, 440px wide at 3x.
-Colours follow the game: bone and sea.
+plain svg from the numbers, playwright turns it into pngs, 440px wide at 3x. bone and sea like the game.
 """
 import json
 import pathlib

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Same family as Fit Frequency: bone and sea, Instrument Serif headings, Archivo numbers and tags, Inter text, one sea accent. */
+/* same family as fit frequency: bone and sea, instrument serif headings, archivo numbers and tags, inter text, one sea accent */
 :root{color-scheme:light dark;--bg:light-dark(#e0e2de,#111315);--ink:light-dark(#0f0f12,#e0e2de);--soft:light-dark(#d3d6d1,#1c1f22);--line:light-dark(#bfc4bf,#2f3438);--mute:light-dark(#4c5157,#a7aeb2);--acc:light-dark(#5f7a85,#99adb6);--serif:"Instrument Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -24,7 +24,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-hei
 .band{padding:clamp(18px,3.5vw,44px) max(5vw,16px)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);align-items:center;gap:20px clamp(24px,4vw,56px);max-width:1240px;border-bottom:3px solid var(--acc)}
 .top p{margin-top:14px!important}
-/* portfolio strip, the same on all four project pages */
+/* portfolio strip, same on all four project pages */
 .strip{border-bottom:1px solid var(--line)}
 .strip div{max-width:1240px;padding:0 max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}
 .strip b{font-weight:600;font-size:14px;margin-right:auto}
@@ -211,8 +211,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 /* ENGINE START */
 const DD = (() => {
   const TICKS = 900, DROP = 200, DROP_END = 400, START = 120, LIMIT = 30, SENS = 8;
-  // Chance that the hype flops and the value falls instead of jumping. Without it the drop always
-  // went up at a known time, and buying a pile of hoodies beforehand won every round (experiments/search.js).
+  // chance the hype flops and the value drops instead of jumping. without it the drop always
+  // went up at a known time and loading up on hoodies beforehand won every round (experiments/search.js).
   const cfg = { flop: 0.5 };
   function rngFrom(seed) {               // mulberry32: small seeded random
     let a = seed >>> 0;
@@ -238,12 +238,12 @@ const DD = (() => {
     };
   }
 
-  // c = { spread, lean } chosen by the player. Returns the trades that happened this tick.
+  // c = { spread, lean } from the player. returns the trades that happened this tick.
   function step(s, c) {
     if (s.done) return [];
     const r = s.r, ph = phaseOf(s.t), out = [], tv0 = s.tv;
-    // Every tick draws the same random numbers in the same order, whatever the player does.
-    // So one seed is one drop: the same true value path and the same traders turning up,
+    // every tick draws the same random numbers in the same order whatever the player does,
+    // so one seed = one drop: same true value path, same traders turning up,
     // and two strategies on the same seed can be compared fairly.
     const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
@@ -302,7 +302,7 @@ const DD = (() => {
     const picked = st.pickedLoss.pre + st.pickedLoss.drop + st.pickedLoss.cool;
     let score = profit - Math.max(0, s.maxInv - 15) * 8;     // big inventory costs you grade points
     let grade = score >= 200 ? 'A' : score >= 100 ? 'B' : score >= 25 ? 'C' : score >= -75 ? 'D' : 'F';
-    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was luck
+    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was just luck
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
@@ -325,7 +325,7 @@ const DD = (() => {
     else if (profit > 0)
       lesson = `You earned the spread from ${st.hype} hypebeast trades and never held many hoodies at once.`;
     else {
-      // a small loss: name the bigger leak instead of repeating advice the player may already follow
+      // small loss: name the bigger leak instead of repeating advice they might already follow
       const lead = `You lost $${Math.round(-profit)}${s.flop ? ' on a drop that flopped' : ''}.`;
       if (avgSpread < 6 || avgSpread > 25)
         lesson = `${lead} Try a middle spread (around $10) and lean against your inventory.`;
@@ -340,17 +340,17 @@ const DD = (() => {
              fromHype: st.edgeHype, fromFlip: st.edgeFlip, fromHold: st.hold };
   }
 
-  // The house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
+  // house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
   const deskBot = (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv });
 
-  // The strategy experiments/search.js found once drops could flop, rounded. Spread $8 before the drop,
-  // $40 while hype is live, $9 after, and a hard lean against inventory. It makes no bet on direction.
+  // what experiments/search.js found once drops could flop, rounded. spread $8 before the drop,
+  // $40 while hype is live, $9 after, and a hard lean against inventory. no bet on direction.
   const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
                                  cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
-  // Net hoodies flippers bought from you over the last 5 seconds (negative when they sold more).
-  // Flippers know the true value, so they buy when your price is too low and sell when it's too high.
-  // experiments/flow.js found this is the one live signal worth reading. Hypebeast flow added nothing.
+  // net hoodies flippers bought from you over the last 5 seconds (negative if they sold more).
+  // flippers know the true value, so they buy when your price is too low and sell when it's too high.
+  // experiments/flow.js found this is the only live signal worth reading, hypebeast flow added nothing.
   function flipFlow(s, window = 50) {
     let n = 0;
     for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
@@ -360,8 +360,8 @@ const DD = (() => {
     return n;
   }
 
-  // The strategy experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
-  // $8 for every hoodie flippers bought from it in the last 5 seconds while hype is live ($3.70 after).
+  // what experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
+  // $8 for every hoodie flippers bought off it in the last 5 seconds while hype is live ($3.70 after).
   const flowBot = (s, ph) => {
     const f = flipFlow(s);
     return ({ pre: { spread: 8, lean: -1.5 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv + 8 * f },
@@ -449,7 +449,7 @@ const DD = (() => {
     showQuote(); drawChart();
   }
 
-  // Flippers know the true value, so which way they trade gives the drop away (experiments/tell.js).
+  // flippers know the true value so which way they trade gives the drop away (experiments/tell.js)
   function tape(s, ph) {
     if (s.done || ph === 'pre') return '';
     const f = DD.flipFlow(s), n = Math.abs(f);

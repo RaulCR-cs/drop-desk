@@ -1,7 +1,7 @@
-// How soon do the flippers give the drop away? Plays the tuned bot on seeds 301 to 600 and, at a few
-// moments after the drop starts, checks whether flippers have bought more than they sold since the drop
-// (which says "the hype held") or sold more (which says "it flopped"), against what really happened.
-// Also scores the three bots in the game on the same seeds, for chart_flow.py.
+// how soon do the flippers give the drop away? plays the tuned bot on seeds 301 to 600 and at a few
+// moments after the drop starts checks if flippers have bought more than they sold since the drop
+// (which says "the hype held") or sold more (which says "it flopped"), vs what actually happened.
+// also scores the game's three bots on the same seeds for chart_flow.py.
 //   node experiments/tell.js        saves results/tell.json
 const fs = require('fs'), path = require('path');
 const DD = require('../engine.js');

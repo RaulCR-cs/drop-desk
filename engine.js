@@ -1,11 +1,11 @@
-// Drop Desk game engine. Pure logic, no DOM. Same file is pasted into index.html
-// (between the ENGINE markers) and loaded by experiments/tune.js in Node.
-// One tick = 0.1 s. A round is 900 ticks (90 s).
+// drop desk game engine. pure logic, no DOM. the same block gets pasted into index.html
+// (between the ENGINE markers) and loaded by experiments/tune.js in node.
+// one tick = 0.1 s, a round is 900 ticks (90 s).
 /* ENGINE START */
 const DD = (() => {
   const TICKS = 900, DROP = 200, DROP_END = 400, START = 120, LIMIT = 30, SENS = 8;
-  // Chance that the hype flops and the value falls instead of jumping. Without it the drop always
-  // went up at a known time, and buying a pile of hoodies beforehand won every round (experiments/search.js).
+  // chance the hype flops and the value drops instead of jumping. without it the drop always
+  // went up at a known time and loading up on hoodies beforehand won every round (experiments/search.js).
   const cfg = { flop: 0.5 };
   function rngFrom(seed) {               // mulberry32: small seeded random
     let a = seed >>> 0;
@@ -31,12 +31,12 @@ const DD = (() => {
     };
   }
 
-  // c = { spread, lean } chosen by the player. Returns the trades that happened this tick.
+  // c = { spread, lean } from the player. returns the trades that happened this tick.
   function step(s, c) {
     if (s.done) return [];
     const r = s.r, ph = phaseOf(s.t), out = [], tv0 = s.tv;
-    // Every tick draws the same random numbers in the same order, whatever the player does.
-    // So one seed is one drop: the same true value path and the same traders turning up,
+    // every tick draws the same random numbers in the same order whatever the player does,
+    // so one seed = one drop: same true value path, same traders turning up,
     // and two strategies on the same seed can be compared fairly.
     const uHype = r(), uTol = r(), uSide = r(), uFlip = r();
     // 1. hidden true value moves
@@ -95,7 +95,7 @@ const DD = (() => {
     const picked = st.pickedLoss.pre + st.pickedLoss.drop + st.pickedLoss.cool;
     let score = profit - Math.max(0, s.maxInv - 15) * 8;     // big inventory costs you grade points
     let grade = score >= 200 ? 'A' : score >= 100 ? 'B' : score >= 25 ? 'C' : score >= -75 ? 'D' : 'F';
-    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was luck
+    if (s.maxInv >= LIMIT && grade < 'C') grade = 'C';        // hit the limit: cap the grade at C, a good result here was just luck
     // pick the one lesson that explains the round best
     let lesson;
     const invHit = Math.abs(s.inv) * Math.abs(s.tv - s.last);
@@ -118,7 +118,7 @@ const DD = (() => {
     else if (profit > 0)
       lesson = `You earned the spread from ${st.hype} hypebeast trades and never held many hoodies at once.`;
     else {
-      // a small loss: name the bigger leak instead of repeating advice the player may already follow
+      // small loss: name the bigger leak instead of repeating advice they might already follow
       const lead = `You lost $${Math.round(-profit)}${s.flop ? ' on a drop that flopped' : ''}.`;
       if (avgSpread < 6 || avgSpread > 25)
         lesson = `${lead} Try a middle spread (around $10) and lean against your inventory.`;
@@ -133,17 +133,17 @@ const DD = (() => {
              fromHype: st.edgeHype, fromFlip: st.edgeFlip, fromHold: st.hold };
   }
 
-  // The house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
+  // house strategy from the tuning runs: $10 spread, $26 while hype is live, lean against inventory.
   const deskBot = (s, ph) => ({ spread: ph === 'drop' ? 26 : 10, lean: -0.6 * s.inv });
 
-  // The strategy experiments/search.js found once drops could flop, rounded. Spread $8 before the drop,
-  // $40 while hype is live, $9 after, and a hard lean against inventory. It makes no bet on direction.
+  // what experiments/search.js found once drops could flop, rounded. spread $8 before the drop,
+  // $40 while hype is live, $9 after, and a hard lean against inventory. no bet on direction.
   const tunedBot = (s, ph) => ({ pre: { spread: 8, lean: -2 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv },
                                  cool: { spread: 9, lean: -0.27 * s.inv } })[ph];
 
-  // Net hoodies flippers bought from you over the last 5 seconds (negative when they sold more).
-  // Flippers know the true value, so they buy when your price is too low and sell when it's too high.
-  // experiments/flow.js found this is the one live signal worth reading. Hypebeast flow added nothing.
+  // net hoodies flippers bought from you over the last 5 seconds (negative if they sold more).
+  // flippers know the true value, so they buy when your price is too low and sell when it's too high.
+  // experiments/flow.js found this is the only live signal worth reading, hypebeast flow added nothing.
   function flipFlow(s, window = 50) {
     let n = 0;
     for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
@@ -153,8 +153,8 @@ const DD = (() => {
     return n;
   }
 
-  // The strategy experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
-  // $8 for every hoodie flippers bought from it in the last 5 seconds while hype is live ($3.70 after).
+  // what experiments/flow.js found, rounded: the tuned bot's spreads, plus moving its prices
+  // $8 for every hoodie flippers bought off it in the last 5 seconds while hype is live ($3.70 after).
   const flowBot = (s, ph) => {
     const f = flipFlow(s);
     return ({ pre: { spread: 8, lean: -1.5 * s.inv }, drop: { spread: 40, lean: -1.9 * s.inv + 8 * f },

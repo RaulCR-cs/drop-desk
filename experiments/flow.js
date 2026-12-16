@@ -1,16 +1,16 @@
-// Can a strategy spot a flop early by reading the trades? And how much would it be worth to know for sure?
+// can a strategy spot a flop early by reading the trades? and what would knowing for sure be worth?
 //   node experiments/flow.js [evals]
-// Three strategies, all starting from the tuned bot and searched the same way as experiments/search.js
-// (tune on seeds 1 to 300, report seeds 301 to 600, score = average profit minus half the sd):
-//   tuned:  the tuned bot's nine numbers, searched again so it gets the same number of tries as the others
-//   flow:   the same nine numbers, plus, for each phase, a lean per net hypebeast buy and per net flipper buy
-//           over the last 5 seconds. The game's trade feed shows both, so a player could do this too.
-//   peek:   the nine numbers plus a lean in the true direction of the drop for each phase. No player
-//           can know this. It shows the most that reading the direction could ever be worth.
-//   peekDrop: the same, but it only learns the direction once the drop starts, so it can't load up
-//           beforehand. That's the fairer ceiling for a strategy that reads the trades.
-//   KINDS=peekDrop node experiments/flow.js reruns only some of them and keeps the rest of results/flow.json.
-// Saves results/flow.json.
+// all of these start from the tuned bot and get searched the same way as experiments/search.js
+// (tune on seeds 1 to 300, report on 301 to 600, score = average profit minus half the sd):
+//   tuned:  the tuned bot's nine numbers, searched again so it gets as many tries as the others
+//   flow:   same nine numbers, plus for each phase a lean per net hypebeast buy and per net flipper buy
+//           over the last 5 seconds. the trade feed shows both so a player could do this too.
+//   peek:   the nine numbers plus a lean in the real direction of the drop for each phase. no player
+//           can know that, it's just the most reading the direction could ever be worth.
+//   peekDrop: same, but it only finds out the direction once the drop starts, so it can't load up
+//           beforehand. fairer ceiling for something that reads the trades.
+//   KINDS=peekDrop node experiments/flow.js reruns just some of them and keeps the rest of results/flow.json.
+// saves results/flow.json
 const fs = require('fs'), path = require('path');
 const DD = require('../engine.js');
 const EVALS = +process.argv[2] || 1000;
@@ -74,7 +74,7 @@ const out = Object.assign(fs.existsSync(FILE) && process.env.KINDS ? JSON.parse(
   { evals: EVALS, train: TRAIN, test: TEST, window: WINDOW,
     tunedBot: { train: score(DD.tunedBot, TRAIN), test: score(DD.tunedBot, TEST) } });
 for (const kind of kinds) out[kind] = search(kind);
-// how much each flow signal is worth on the test seeds: switch one off and see what it costs
+// what each flow signal is worth on the test seeds: switch one off and see what it costs
 out.flowAblate = {};
 for (const key of ['fh', 'ff']) {
   const p = JSON.parse(JSON.stringify(out.flow.best)); PH.forEach(ph => p[ph][key] = 0);

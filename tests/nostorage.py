@@ -1,4 +1,4 @@
-"""Checks the round still finishes when localStorage throws (private mode)."""
+"""checks the round still finishes when localStorage throws (private mode)"""
 import pathlib
 from playwright.sync_api import sync_playwright
 URL = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()

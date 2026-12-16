@@ -1,4 +1,4 @@
-// Copies the engine block from engine.js into index.html so the page stays one file.  node tools/inline.js
+// copies the engine block from engine.js into index.html so the page stays one file.  node tools/inline.js
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const eng = fs.readFileSync(path.join(root, 'engine.js'), 'utf8');

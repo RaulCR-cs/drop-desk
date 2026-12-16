@@ -1,4 +1,4 @@
-"""Headless check: plays two scripted rounds on the same seed (tight vs sensible), saves screenshots.
+"""headless check: plays two scripted rounds on the same seed (tight vs sensible) and saves screenshots
    python tests/play.py            -> writes tests/out/*.png and prints results
 """
 import sys, json, pathlib
