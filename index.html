@@ -188,7 +188,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     <div class="gradeline"><div class="grade" id="gGrade">B</div><div><h2 id="gProfit">+$0</h2><p id="gSub"></p></div></div>
     <p class="lesson" id="gLesson"></p>
     <div class="split"><h3>Where your money came from</h3>
-      <p>Every dollar of final profit lands in one of these three rows. The desk bot played this exact drop: same true value, same traders.</p>
+      <p>Your profit split three ways. The desk bot played this exact same drop.</p>
       <table><thead><tr><th scope="col"></th><th scope="col">You</th><th scope="col">Desk bot</th></tr></thead><tbody id="splitBody"></tbody></table>
       <p class="note" id="botNote" style="margin-top:8px"></p></div>
     <div class="row"><button class="btn" id="againBtn" type="button">Same drop again</button><button class="btn alt" id="newBtn" type="button">New drop</button></div>
@@ -204,7 +204,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
   <div><h2>Spread</h2><p>The gap between your buy price and sell price. Buy a hoodie at $115, sell one at $125, and you keep $10. That gap is how a market maker gets paid.</p></div>
   <div><h2>Inventory risk</h2><p>Every trade leaves you holding hoodies (or owing them). If the price moves while you hold them, you win or lose on that pile. Lean your prices to push it back toward zero.</p></div>
   <div><h2>Adverse selection</h2><p>Some traders know more than you. Flippers only trade when your price is wrong, so every trade with them costs you. When hype hits and nobody knows the real price, widen your spread.</p></div>
-  <p class="note wide">Toy market with made-up numbers, but the trade-offs work like a real one. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. About half of drops flop: the hype fails, the value falls and hypebeasts mostly sell. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
+  <p class="note wide">Toy market with made-up numbers, but the trade-offs are real. Hypebeasts trade at random and show up less when your spread is wide. Flippers know the hidden true value. About half of drops flop: the hype fails, the value falls and hypebeasts mostly sell. Live profit values your hoodies at the last trade price. Final profit uses the true value. You can't hold or owe more than 30 hoodies.</p>
 </section>
 
 <script>
@@ -476,13 +476,10 @@ const DD = (() => {
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     [['0s', 0], ['drop', DD.DROP], ['40s', DD.DROP_END], ['90s', DD.TICKS]].forEach(([t, x]) => g.fillText(t, Math.min(Math.max(X(x), L + 10), w - R - 12), h - fs * 0.5));
     if (!H.length) return;
-    // band
     g.beginPath(); H.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(i), Y(p.ask))); for (let i = H.length - 1; i >= 0; i--) g.lineTo(X(i), Y(H[i].bid)); g.closePath();
     g.fillStyle = acc; g.globalAlpha = .2; g.fill(); g.globalAlpha = 1;
     g.strokeStyle = acc; g.lineWidth = 1.2; ['ask', 'bid'].forEach(k => { g.beginPath(); H.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(i), Y(p[k]))); g.stroke(); });
-    // last trade (step line)
     g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); H.forEach((p, i) => { if (!i) g.moveTo(X(0), Y(p.last)); else { g.lineTo(X(i), Y(H[i - 1].last)); g.lineTo(X(i), Y(p.last)); } }); g.stroke();
-    // trades
     s.trades.forEach(t => {
       const x = X(t.t), y = Y(t.px);
       if (t.who === 'flip') { g.strokeStyle = acc; g.lineWidth = 2.2; const r = 4.5; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
@@ -561,10 +558,8 @@ const DD = (() => {
     g.fillStyle = '#0f0f12'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
     g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#4c5157';
     g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held · ${r.flip} flipper hits`, 334, 578);
-    // mini chart
     g.save(); g.fillStyle = '#d3d6d1'; g.fillRect(66, 670, W - 132, 380);
     drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#0f0f12', mute: '#4c5157', line: '#bfc4bf', fs: 24 }); g.restore();
-    // lesson
     g.fillStyle = acc; g.fillRect(66, 1090, 60, 8);
     g.fillStyle = '#0f0f12'; g.font = '500 36px Inter, sans-serif';
     wrap(g, r.lesson, 66, 1150, W - 132, 46, 3);
