@@ -308,7 +308,7 @@ const DD = (() => {
       const q = Math.abs(s.shortAtDropPeak), owed = s.shortAtDropPeak < 0;
       lesson = `Holding cost you more than flippers did: $${Math.round(-st.hold)} against $${Math.round(-st.edgeFlip)}. ` +
         (q >= 5 ? `Hypebeasts ${owed ? 'bought from' : 'sold to'} you in the drop, so you ${owed ? 'owed' : 'held'} ${q} hoodies as the value moved. ` : '') +
-        `Lean against your inventory to keep the pile small.`;
+        `Lean against what you're holding to keep the pile small.`;
     }
     else if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;
@@ -523,7 +523,7 @@ const DD = (() => {
       `<tr class="tot"><td>Final profit</td>${cell(r.profit)}${cell(bot.profit)}</tr>`;
     const d = Math.round(r.profit - bot.profit);
     $('botNote').textContent = (d > 0 ? `You beat the bot by ${money(d)}.` : d < 0 ? `The bot beat you by ${money(-d)}.` : 'You tied with the bot.') +
-      ' It quotes a $10 spread, widens to $26 while hype is live, and leans against its inventory.' +
+      " It quotes a $10 spread, widens to $26 while hype is live, and leans against what it's holding." +
       ` A harder bot, tuned by a search over 300 practice drops, made ${money(tuned.profit, true)} here.` +
       ` The hardest one also moves its prices toward wherever the flippers are trading, and made ${money(flow.profit, true)}.` +
       (r.profit > Math.max(tuned.profit, flow.profit) ? ' You beat both.' : r.profit > tuned.profit ? ' You beat the tuned one.' : '');

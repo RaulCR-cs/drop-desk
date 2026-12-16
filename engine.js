@@ -101,7 +101,7 @@ const DD = (() => {
       const q = Math.abs(s.shortAtDropPeak), owed = s.shortAtDropPeak < 0;
       lesson = `Holding cost you more than flippers did: $${Math.round(-st.hold)} against $${Math.round(-st.edgeFlip)}. ` +
         (q >= 5 ? `Hypebeasts ${owed ? 'bought from' : 'sold to'} you in the drop, so you ${owed ? 'owed' : 'held'} ${q} hoodies as the value moved. ` : '') +
-        `Lean against your inventory to keep the pile small.`;
+        `Lean against what you're holding to keep the pile small.`;
     }
     else if (st.pickedLoss.drop > 250 && st.pickedLoss.drop > picked * 0.5)
       lesson = `You got picked off during the drop: flippers took $${Math.round(st.pickedLoss.drop)} of value off you. Widen your spread when hype hits.`;

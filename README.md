@@ -17,28 +17,28 @@ To run it locally, open `index.html` in a browser. It's one file with no build s
 ## A round
 1. Pre-drop (0 to 20 s): calm. The hidden true value drifts around $120.
 2. Drop (20 to 40 s): hype hits and three times as many traders show up. In about half of drops the true value jumps $35 to $65 in 3 seconds and hypebeasts mostly buy. In the other half the hype flops: the value falls by the same kind of amount and hypebeasts mostly sell. You can't tell which until the trades start.
-3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the move (random, so holding inventory is a real risk).
+3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the move (random, so holding hoodies is a real risk).
 
 Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both prices up or down, ±$30). Your centre price follows your read of the street price, which updates from trades.
 
 End screen: true value revealed on the chart, final profit, grade A to F, one lesson, a result card (long-press to save) and your top 5 rounds (saved in this browser only).
 
 ## Why the numbers look like this
-300 seeded rounds per strategy (`node experiments/tune.js`):
+300 rounds per strategy, the same 300 drops for each (`node experiments/tune.js`):
 
-| Strategy | Avg profit | Risk (sd) | Losing rounds | Avg max inventory |
+| Strategy | Avg profit | Typical swing | Losing rounds | Most hoodies held (avg) |
 |---|---|---|---|---|
 | Tight $2, no lean | −$757 | $443 | 97% | 30 |
 | $10, no lean | −$165 | $414 | 62% | 28.4 |
-| Desk bot: $10, $26 in the drop, lean against inventory | +$80 | $138 | 26% | 7.7 |
+| Desk bot: $10, $26 in the drop, lean against what it's holding | +$80 | $138 | 26% | 7.7 |
 | Wide $40 | −$28 | $65 | 66% | 3.2 |
 | Tuned bot: $8, $40 in the drop, $9 after, hard lean | +$140 | $90 | 7% | 6.9 |
 
-The tuned bot was tuned on these same 300 drops, so its row flatters it. On 300 drops it never saw it averages +$117 (sd $101) and loses 12% of rounds, still about twice the desk bot.
+The tuned bot was tuned on these same 300 drops, so its row flatters it. On 300 drops it never saw it averages +$117 (swinging about $101) and loses 12% of rounds, still about twice the desk bot.
 
 Tight spreads get picked off when hype hits and really wide ones scare everyone away. The middle wins: widen in the drop and lean against what you're holding. Same lesson as my market-maker sim, just as a game.
 
-A seed is always the same drop whatever you do, so two strategies on the same seed are a fair fight.
+Each numbered drop always plays out the same whatever you do, so two strategies on the same drop are a fair fight.
 
 The end screen also splits your profit into three parts: the spread you earned from hypebeasts, what flippers took, and what you won or lost holding hoodies while the value moved. Over the same 300 rounds (`node experiments/attribution.js`, chart by `python chart_attribution.py`):
 
@@ -90,13 +90,13 @@ Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tel
 - `banner.webp`, `banner-phone.webp`: smaller copies of the banner for the page
 - `og.png`: link preview image
 - `engine.js`: the engine source. After editing it, run `node tools/inline.js` to copy it into `index.html`
-- `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a spread/lean grid search
+- `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a grid of spread and lean settings
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
 - `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
 - `experiments/flow.js`, `experiments/tell.js`, `chart_flow.py`: the flipper stuff above
 - `tests/engine.test.js`: engine checks, including the flop fix and each bot beating the last one
-- `tests/play.py`: plays two rounds in a headless browser at phone and laptop size and saves screenshots
-- `tests/nostorage.py`: checks the round still ends cleanly when localStorage is blocked
+- `tests/play.py`: plays two rounds in a test browser at phone and laptop size and saves screenshots
+- `tests/nostorage.py`: checks the round still ends cleanly when the browser won't let it save
 - `tools/inline.js`: copies the engine into the page
 - `results/`: the saved profit split, search, flow and tell numbers
 - `assets/`: banner, gameplay GIF and the three charts
@@ -109,7 +109,7 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 - [x] Playable round (pre-drop, drop, cooldown) with bots
 - [x] End screen with lesson + grade
 - [x] Result card + local leaderboard
-- [ ] Try it on a real phone, including long-press to save the card (only checked in a headless browser so far)
+- [ ] Try it on a real phone, including long-press to save the card (only checked in a test browser so far)
 - [x] README
 - [x] Online on GitHub Pages
 - [x] Strategy search on unseen drops, the flop fix it led to, and a tuned bot on the end screen
@@ -117,6 +117,6 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 
 ## Next steps
 - [ ] A new gameplay GIF. The current one was recorded before drops could flop.
-- [x] Let the search read the trade flow, so it can guess a flop early. It beat the tuned bot, using the flippers only.
+- [x] Let the search see recent trades, so it can guess a flop early. It beat the tuned bot, using the flippers only.
 - [ ] Sneakier flippers that trade in small bits or wait, to see if the flow bot still works
-- [ ] A daily drop: everyone gets the same seed each day, so scores can be compared.
+- [ ] A daily drop: everyone gets the same drop each day, so scores can be compared.
