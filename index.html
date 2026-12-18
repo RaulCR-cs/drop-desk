@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* same colours and fonts as fit frequency */
-:root{color-scheme:light dark;--bg:light-dark(#e0e2de,#111315);--ink:light-dark(#0f0f12,#e0e2de);--soft:light-dark(#d3d6d1,#1c1f22);--line:light-dark(#bfc4bf,#2f3438);--mute:light-dark(#4c5157,#a7aeb2);--acc:light-dark(#5f7a85,#99adb6);--serif:"Instrument Serif",Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#efdfe3,#240a13);--ink:light-dark(#240a13,#efdfe3);--soft:light-dark(#e3ccd2,#2e121b);--line:light-dark(#d4b6be,#3d1b26);--mute:light-dark(#5e2d3a,#c49aa5);--acc:light-dark(#a3324f,#d66a89);--serif:"Instrument Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -33,7 +33,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-hei
 .strip a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:6px}
 .strip a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .plate{margin:0}
-.plate img{display:block;width:100%;height:auto;border:1px solid #99adb6;border-radius:4px;background:#e0e2de}
+.plate img{display:block;width:100%;height:auto;border:1px solid #d66a89;border-radius:4px;background:#efdfe3}
 .plate figcaption{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.45}
 @media(max-width:820px){
   .top{grid-template-columns:minmax(0,1fr)}
@@ -498,7 +498,7 @@ const DD = (() => {
     render();
     $('gGrade').textContent = r.grade;
     $('gProfit').textContent = money(r.profit, true);
-    $('gSub').textContent = `${r.flop ? 'The hype flopped and the value fell' : 'The hype held and the value jumped'}. Max inventory ${r.maxInv} · ${r.hype} hypebeast trades · ${r.flip} flipper trades`;
+    $('gSub').textContent = `${r.flop ? 'The hype flopped and the value fell' : 'The hype held and the value jumped'}. Max inventory ${r.maxInv}, ${r.hype} hypebeast trades, ${r.flip} flipper trades`;
     $('gLesson').textContent = r.lesson;
     const bot = DD.simulate(round.seed, DD.deskBot), tuned = DD.simulate(round.seed, DD.tunedBot), flow = DD.simulate(round.seed, DD.flowBot);
     r.bot = bot.profit; r.tuned = tuned.profit; r.flow = flow.profit;
@@ -542,28 +542,28 @@ const DD = (() => {
   function showBoard(rank) {
     const b = loadBoard();
     if (!b) { $('board').innerHTML = ''; $('boardNote').textContent = "Your browser isn't saving scores here (private mode?)."; return; }
-    $('board').innerHTML = b.map((e, i) => `<li class="${i === rank ? 'me' : ''}">${money(e.p, true)} · grade ${e.g} · max ${e.m} held · ${e.d}</li>`).join('');
+    $('board').innerHTML = b.map((e, i) => `<li class="${i === rank ? 'me' : ''}">${money(e.p, true)}, grade ${e.g}, max ${e.m} held, ${e.d}</li>`).join('');
     $('boardNote').textContent = rank >= 0 ? (rank === 0 ? 'New best round.' : `This round is #${rank + 1}.`) : "This round didn't make your top 5.";
   }
 
   // ---- shareable card (canvas -> img so long-press saves it) ----
   function makeCard(r) {
     const W = 1080, Hh = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
-    const g = cv.getContext('2d'), acc = '#5f7a85';
-    g.fillStyle = '#e0e2de'; g.fillRect(0, 0, W, Hh);
-    g.fillStyle = '#0f0f12'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
-    g.fillStyle = '#e0e2de'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
+    const g = cv.getContext('2d'), acc = '#a3324f';
+    g.fillStyle = '#efdfe3'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#240a13'; g.fillRect(0, 0, W, 300); g.fillStyle = acc; g.fillRect(0, 300, W, 14);
+    g.fillStyle = '#efdfe3'; g.font = '800 30px Archivo, Inter, sans-serif'; g.fillText('DROP #001 · HOODIE', 72, 100);
     g.font = '400 150px "Instrument Serif", Georgia, serif'; g.fillText('Drop Desk', 66, 240);
     g.fillStyle = acc; g.font = '400 340px "Instrument Serif", Georgia, serif'; g.fillText(r.grade, 60, 630);
-    g.fillStyle = '#0f0f12'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
-    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#4c5157';
-    g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held · ${r.flip} flipper hits`, 334, 578);
-    g.save(); g.fillStyle = '#d3d6d1'; g.fillRect(66, 670, W - 132, 380);
-    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#0f0f12', mute: '#4c5157', line: '#bfc4bf', fs: 24 }); g.restore();
+    g.fillStyle = '#240a13'; g.font = '900 96px Archivo, Inter, sans-serif'; g.fillText(money(r.profit, true), 330, 470);
+    g.font = '500 34px Inter, sans-serif'; g.fillStyle = '#5e2d3a';
+    g.fillText('profit as market maker', 334, 525); g.fillText(`max ${r.maxInv} hoodies held, ${r.flip} flipper hits`, 334, 578);
+    g.save(); g.fillStyle = '#e3ccd2'; g.fillRect(66, 670, W - 132, 380);
+    drawChart(cv, W - 132, 380, { x: 66, y: 670, ink: '#240a13', mute: '#5e2d3a', line: '#d4b6be', fs: 24 }); g.restore();
     g.fillStyle = acc; g.fillRect(66, 1090, 60, 8);
-    g.fillStyle = '#0f0f12'; g.font = '500 36px Inter, sans-serif';
+    g.fillStyle = '#240a13'; g.font = '500 36px Inter, sans-serif';
     wrap(g, r.lesson, 66, 1150, W - 132, 46, 3);
-    g.fillStyle = '#4c5157'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed} · desk bot made ${money(r.bot, true)} · can you beat it?`, 66, 1300);
+    g.fillStyle = '#5e2d3a'; g.font = '500 28px Inter, sans-serif'; g.fillText(`Round #${r.seed}. The desk bot made ${money(r.bot, true)}. Can you beat it?`, 66, 1300);
     $('cardImg').src = cv.toDataURL('image/png');
   }
   function wrap(g, text, x, y, maxW, lh, maxLines) {

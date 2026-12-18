@@ -1,6 +1,6 @@
 """draws assets/attribution.svg and .png (plus dark ones) from results/attribution.json
 
-  node experiments/attribution.js       # 300 seeded rounds per strategy
+  node experiments/attribution.js       # the same 300 drops for each strategy
   python chart_attribution.py
 
 needs playwright for the pngs
@@ -9,10 +9,10 @@ import json
 import pathlib
 
 THEMES = {
-    "light": dict(surface="#e0e2de", ink="#0f0f12", ink2="#4c5157", grid="#cdd1cc", base="#0f0f12",
-                  hype="#0f0f12", flip="#5f7a85", hold="#a9b8be"),
-    "dark": dict(surface="#111315", ink="#e0e2de", ink2="#a7aeb2", grid="#2c2622", base="#e0e2de",
-                 hype="#e0e2de", flip="#99adb6", hold="#56656b"),
+    "light": dict(surface="#efdfe3", ink="#240a13", ink2="#5e2d3a", grid="#ddc3ca", base="#240a13",
+                  hype="#240a13", flip="#a3324f", hold="#d9a7b4"),
+    "dark": dict(surface="#240a13", ink="#efdfe3", ink2="#c49aa5", grid="#3d1b26", base="#efdfe3",
+                 hype="#efdfe3", flip="#d66a89", hold="#7a3a4c"),
 }
 W, LEFT, RIGHT = 440, 16, 424
 FONT = "font-family=\"Inter, 'Segoe UI', system-ui, sans-serif\""
@@ -34,7 +34,7 @@ def svg(data, t):
     xmin, xmax = -900, 300
     x = lambda v: LEFT + (v - xmin) / (xmax - xmin) * (RIGHT - LEFT)
     out = [text(LEFT, 24, "Drop Desk: where each strategy's profit goes", t, size=15, color="ink", weight=600),
-           text(LEFT, 43, f"Average over {data['rounds']} seeded rounds. Bars right of zero earned money,", t),
+           text(LEFT, 43, f"Average over the same {data['rounds']} drops. Bars right of zero earned money,", t),
            text(LEFT, 59, "bars left of it lost money. The dot is the average final profit.", t)]
     lx, ly = LEFT, 82
     for key, label in PARTS:
