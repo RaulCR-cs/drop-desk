@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: "22"
       - run: node tests/engine.test.js
+      - run: node tests/readme.test.js
       - name: page still matches engine.js
         run: |
           node tools/inline.js

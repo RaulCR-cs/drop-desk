@@ -56,7 +56,7 @@ I wanted to see how much better than my desk bot a strategy could get, so `exper
 
 The first run found a hole. Back then the drop always went up, at a known time. The best strategy quoted a $3 spread with a $15 lean before the drop, bought 30 hoodies and held them through the jump. It made +$1,232 a round on the unseen drops and lost 1 of 300. It got a C every time, but the leaderboard sorts by profit so it would've topped every board. A real market maker doesn't know which way the news will go, so I called it a bug.
 
-The fix is that drops can flop. At a 25% flop chance the search still gambled on direction, so I went to 50%. Now that same strategy loses $882 a round on average, and the search settled on normal market making: $8 spread before the drop, $40 during, $9 after, leaning hard against what it's holding.
+The fix is that drops can flop. At a 25% flop chance the search still gambled on direction, so I went to 50%. Now that same strategy loses $398 a round on average, and the search settled on normal market making: $8 spread before the drop, $40 during, $9 after, leaning hard against what it's holding.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/search-dark.png">
@@ -95,13 +95,14 @@ Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tel
 - `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
 - `experiments/flow.js`, `experiments/tell.js`, `chart_flow.py`: the flipper stuff above
 - `tests/engine.test.js`: engine checks, including the flop fix and each bot beating the last one
+- `tests/readme.test.js`: works out the numbers on this page again and fails if one is wrong
 - `tests/play.py`: plays two rounds in a test browser at phone and laptop size and saves screenshots
 - `tests/nostorage.py`: checks the round still ends cleanly when the browser won't let it save
 - `tools/inline.js`: copies the engine into the page
 - `results/`: the saved profit split, search, flow and tell numbers
 - `assets/`: banner, gameplay GIF and the three charts
 
-The engine tests run on GitHub on every push.
+The engine and README tests run on GitHub on every push.
 
 Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100 ms.
 
