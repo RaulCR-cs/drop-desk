@@ -19,7 +19,7 @@ def svg(flow, tell, t):
     out = [text(LEFT, 24, "Drop Desk: the flippers give the drop away", t, size=15, color="ink", weight=600),
            text(LEFT, 43, "Average profit on 300 drops no strategy was tuned on.", t),
            text(LEFT, 59, "The bar shows how far it usually swings either side.", t)]
-    xmin, xmax = -200, 500
+    xmin, xmax = -200, 800
     x = lambda v: LEFT + (v - xmin) / (xmax - xmin) * (RIGHT - LEFT)
     bots = tell["bots"]
     rows = [("Desk bot", bots["deskBot"]),

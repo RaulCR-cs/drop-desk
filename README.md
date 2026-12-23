@@ -68,18 +68,18 @@ That's the tuned bot in the game, and the end screen shows what it made on your 
 ## The flippers give the drop away
 The tuned bot still loses 37 of the 300 unseen drops, because it never tries to guess which way a drop is going. So I let the search see which way hypebeasts and flippers had been trading in the last 5 seconds, which you can see on the chart too (`experiments/flow.js`).
 
-It only cared about the flippers. Ignoring hypebeasts changed nothing, ignoring flippers dropped it from +$143 to +$119. Flippers only trade when your price is wrong, so the side they take tells you which way.
+It only cared about the flippers. Ignoring hypebeasts changed nothing, ignoring flippers dropped it from +$141 to +$118. Flippers only trade when your price is wrong, so the side they take tells you which way.
 
 And they give it away fast. Out of 300 drops the flippers had already shown the direction 2 seconds in for 183 of them and 3 seconds in for 268, and they were never wrong (`experiments/tell.js`).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png">
-  <img alt="Average profit on 300 unseen drops: desk bot 59 dollars, tuned bot 117, flow bot 143, and 223 for a strategy told the direction once the drop starts. Below, how many of the 300 drops the flippers had called right by each second: 13 after 1 second, 183 after 2, 268 after 3, never wrong." src="assets/flow.png" width="440">
+  <img alt="Average profit on 300 unseen drops: desk bot 59 dollars, tuned bot 117, flow bot 143, and 411 for a strategy told the direction once the drop starts. Below, how many of the 300 drops the flippers had called right by each second: 13 after 1 second, 183 after 2, 268 after 3, never wrong." src="assets/flow.png" width="440">
 </picture>
 
 So the game has a flow bot now. It's the tuned bot, but it moves its prices $8 for every hoodie flippers bought off it in the last 5 seconds. On the unseen drops it makes +$143 against +$117 and loses 30 rounds instead of 37.
 
-For comparison, a cheating bot that's told the direction the moment the drop starts makes +$223, so reading the flippers gets you about a quarter of the way there.
+For comparison, a cheating bot that's told the direction the moment the drop starts makes +$411, so reading the flippers gets you less than a tenth of the way there.
 
 While you play, the line under the sliders now tells you what the flippers just did ("Flippers sold you 3 in the last 5 s. The value is below your price."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
 

@@ -50,7 +50,7 @@ quotes.push(
 const missing = quotes.filter(q => !README.includes(q));
 if (tell.rows.some(r => r.wrong)) missing.push('the flippers were wrong at least once');
 const share = (flowBot.profit - tunedBot.profit) / (told.profit - tunedBot.profit);
-if (share < 0.2 || share > 0.3) missing.push(`"about a quarter of the way there" is really ${share.toFixed(2)}`);
+if (share >= 0.1) missing.push(`"less than a tenth of the way there" is really ${share.toFixed(2)}`);
 if (load('attribution').results.some(r => r.hold > r.flip)) missing.push('holding costs more than flippers in every strategy');
 if (missing.length) { console.error("README doesn't match the results:\n" + missing.join('\n')); process.exit(1); }
 console.log(`readme matches the engine and saved results (${quotes.length} lines)`);

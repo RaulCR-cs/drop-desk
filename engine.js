@@ -43,7 +43,8 @@ const DD = (() => {
     else { const target = START + s.dir * s.jump * s.settle; s.tv += (target - s.tv) * 0.015 + r.g() * 0.6; }
     s.stats.hold += s.inv * (s.tv - tv0);   // hoodies you held (or owed) when the value moved
     // 2. player's quotes
-    const spread = Math.max(1, c.spread), mid = s.est + c.lean;
+    // bots get the same ±$30 lean as the slider
+    const spread = Math.max(1, c.spread), mid = s.est + Math.max(-30, Math.min(30, c.lean));
     const bid = Math.round((mid - spread / 2) * 100) / 100, ask = Math.round((mid + spread / 2) * 100) / 100;
     const canSell = s.inv > -LIMIT, canBuy = s.inv < LIMIT;
     const trade = (who, side, qty, px) => {   // side: 'buy' = trader buys from you

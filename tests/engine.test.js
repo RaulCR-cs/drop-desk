@@ -53,4 +53,8 @@ for (let seed = 301; seed <= 600; seed++) {
   const net = DD.flipFlow(s, 30);
   assert(net === 0 || Math.sign(net) === s.dir, `seed ${seed}: flippers pointed the wrong way`);
 }
+// 9. no strategy can lean past the slider the player gets
+const far = lean => DD.simulate(7, () => ({ spread: 10, lean }));
+assert.deepStrictEqual(far(500), far(30), 'a lean over +30 should count as +30');
+assert.deepStrictEqual(far(-500), far(-30), 'a lean under -30 should count as -30');
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);
