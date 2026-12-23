@@ -28,7 +28,7 @@ End screen: true value revealed on the chart, final profit, grade A to F, one le
 
 | Strategy | Avg profit | Typical swing | Losing rounds | Most hoodies held (avg) |
 |---|---|---|---|---|
-| Tight $2, no lean | −$757 | $443 | 97% | 30 |
+| Tight $2, no lean | −$758 | $443 | 97% | 30 |
 | $10, no lean | −$165 | $414 | 62% | 28.4 |
 | Desk bot: $10, $26 in the drop, lean against what it's holding | +$80 | $138 | 26% | 7.7 |
 | Wide $40 | −$28 | $65 | 66% | 3.2 |
@@ -56,7 +56,7 @@ I wanted to see how much better than my desk bot a strategy could get, so `exper
 
 The first run found a hole. Back then the drop always went up, at a known time. The best strategy quoted a $3 spread with a $15 lean before the drop, bought 30 hoodies and held them through the jump. It made +$1,232 a round on the unseen drops and lost 1 of 300. It got a C every time, but the leaderboard sorts by profit so it would've topped every board. A real market maker doesn't know which way the news will go, so I called it a bug.
 
-The fix is that drops can flop. At a 25% flop chance the search still gambled on direction, so I went to 50%. Now that same strategy loses $398 a round on average, and the search settled on normal market making: $8 spread before the drop, $40 during, $9 after, leaning hard against what it's holding.
+The fix is that drops can flop. At a 25% flop chance the search still gambled on direction, so I went to 50%. Now that same strategy loses $397 a round on average, and the search settled on normal market making: $8 spread before the drop, $40 during, $9 after, leaning hard against what it's holding.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/search-dark.png">
@@ -81,7 +81,7 @@ So the game has a flow bot now. It's the tuned bot, but it moves its prices $8 f
 
 For comparison, a cheating bot that's told the direction the moment the drop starts makes +$411, so reading the flippers gets you less than a tenth of the way there.
 
-While you play, the line under the sliders now tells you what the flippers just did ("Flippers sold you 3 in the last 5 s. The value is below your price."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
+While you play, the line under the sliders now tells you what the flippers just did ("Last 5 s: flippers sold you 3 more than they bought."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
 
 Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, then `python chart_flow.py`.
 

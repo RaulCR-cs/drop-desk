@@ -66,8 +66,9 @@ const DD = (() => {
     const fRate = { pre: 0.05, drop: 0.32, cool: 0.08 }[ph];
     if (uFlip < fRate) {
       let side = null, gap = 0;
-      if (s.tv > ask + 1 && canSell) { side = 'buy'; gap = s.tv - ask; }
-      else if (s.tv < bid - 1 && canBuy) { side = 'sell'; gap = bid - s.tv; }
+      // limits checked again here: a hypebeast may have just filled you up
+      if (s.tv > ask + 1 && s.inv > -LIMIT) { side = 'buy'; gap = s.tv - ask; }
+      else if (s.tv < bid - 1 && s.inv < LIMIT) { side = 'sell'; gap = bid - s.tv; }
       if (side) {
         const room = side === 'buy' ? s.inv + LIMIT : LIMIT - s.inv;
         const qty = Math.min(3, room, 1 + Math.floor(gap / 6));

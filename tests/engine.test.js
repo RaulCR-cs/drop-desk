@@ -57,4 +57,17 @@ for (let seed = 301; seed <= 600; seed++) {
 const far = lean => DD.simulate(7, () => ({ spread: 10, lean }));
 assert.deepStrictEqual(far(500), far(30), 'a lean over +30 should count as +30');
 assert.deepStrictEqual(far(-500), far(-30), 'a lean under -30 should count as -30');
+// 10. nobody trades 0 hoodies, even when a hypebeast fills your last slot on the same tick
+for (let seed = 301; seed <= 600; seed++) for (const p of [DD.tunedBot, DD.flowBot, pols.tight, () => ({ spread: 2, lean: 30 })]) {
+  const s = DD.newRound(seed);
+  while (!s.done) DD.step(s, p(s, DD.phaseOf(s.t)));
+  assert(s.trades.every(t => t.qty >= 1), `seed ${seed}: a trade for 0 hoodies`);
+}
+// 11. the line under the sliders says what flippers did, not where the value is now (it moves)
+const page = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+const tape = new Function('DD', page.slice(page.indexOf('function tape('), page.indexOf('// ---- chart ----')) + 'return tape;');
+for (const f of [3, -3]) {
+  const line = tape({ flipFlow: () => f })({ done: false }, 'drop');
+  assert(line.includes('3') && !/value|above|below/i.test(line), `hint claims too much: ${line}`);
+}
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);
