@@ -19,7 +19,7 @@ To run it locally, open `index.html` in a browser. It's one file with no build s
 2. Drop (20 to 40 s): hype hits and three times as many traders show up. In about half of drops the true value jumps $35 to $65 in 3 seconds and hypebeasts mostly buy. In the other half the hype flops: the value falls by the same kind of amount and hypebeasts mostly sell. You can't tell which until the trades start.
 3. Cooldown (40 to 90 s): hype fades. Value settles somewhere between half and 1.4× the move (random, so holding hoodies is a real risk).
 
-Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both prices up or down, ±$30). Your centre price follows your read of the street price, which updates from trades.
+Controls: Spread (gap between your two prices, $2 to $40) and Lean (moves both prices up or down, ±$30). Your center price follows your read of the street price, which updates from trades.
 
 End screen: true value revealed on the chart, final profit, grade A to F, one lesson, a result card (long-press to save) and your top 5 rounds (saved in this browser only).
 
@@ -106,17 +106,7 @@ The engine and README tests run on GitHub on every push.
 
 Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100 ms.
 
-## Status
-- [x] Playable round (pre-drop, drop, cooldown) with bots
-- [x] End screen with lesson + grade
-- [x] Result card + local leaderboard
-- [ ] Try it on a real phone, including long-press to save the card (only checked in a test browser so far)
-- [x] README
-- [x] Online on GitHub Pages
-- [x] Strategy search on unseen drops, the flop fix it led to, and a tuned bot on the end screen
-- [x] Flow bot that reads the flippers, plus a live line telling the player what flippers just did
-
 ## Next steps
-- [x] Let the search see recent trades, so it can guess a flop early. It beat the tuned bot, using the flippers only.
+- [ ] Try it on a real phone, including long-press to save the card (only checked in a test browser so far)
 - [ ] Sneakier flippers that trade in small bits or wait, to see if the flow bot still works
 - [ ] A daily drop: everyone gets the same drop each day, so scores can be compared.
