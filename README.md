@@ -83,7 +83,19 @@ For comparison, a cheating bot that's told the direction the moment the drop sta
 
 While you play, the line under the sliders now tells you what the flippers just did ("Last 5 s: flippers sold you 3 more than they bought."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
 
-Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, then `python chart_flow.py`.
+Then I let some flipper trades hide from the bot and the hint. It's the same 300 drops and the same trades, they just can't see those ones.
+
+| Flipper trades hidden | Flow bot averages | Drops called by 3 s |
+|---|---|---|
+| None | +$143 | 268 |
+| 1 in 4 | +$139 | 239 |
+| Half | +$134 | 191 |
+| 3 in 4 | +$127 | 84 |
+| All | +$120 | 0 |
+
+It holds up: with half of them hidden the bot keeps about two thirds of its lead over the tuned bot ($117), and the calls that still show up were never wrong. Hide them all and it's back to about the tuned bot. The game itself doesn't hide any.
+
+Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, `node experiments/hidden.js`, then `python chart_flow.py`.
 
 ## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
@@ -93,13 +105,13 @@ Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tel
 - `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a grid of spread and lean settings
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
 - `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
-- `experiments/flow.js`, `experiments/tell.js`, `chart_flow.py`: the flipper stuff above
+- `experiments/flow.js`, `experiments/tell.js`, `experiments/hidden.js`, `chart_flow.py`: the flipper stuff above
 - `tests/engine.test.js`: engine checks, including the flop fix and each bot beating the last one
 - `tests/readme.test.js`: works out the numbers on this page again and fails if one is wrong
 - `tests/play.py`: plays two rounds in a test browser at phone and laptop size and saves screenshots
 - `tests/nostorage.py`: checks the round still ends cleanly when the browser won't let it save
 - `tools/inline.js`: copies the engine into the page
-- `results/`: the saved profit split, search, flow and tell numbers
+- `results/`: the saved numbers from those experiments
 - `assets/`: banner, gameplay GIF and the three charts
 
 The engine and README tests run on GitHub on every push.

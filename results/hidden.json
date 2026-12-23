@@ -1,0 +1,93 @@
+{
+ "seeds": [
+  301,
+  600
+ ],
+ "rows": [
+  {
+   "hide": 0,
+   "profit": 142.83737847803653,
+   "lost": 30,
+   "at": [
+    {
+     "seconds": 2,
+     "right": 183,
+     "wrong": 0
+    },
+    {
+     "seconds": 3,
+     "right": 268,
+     "wrong": 0
+    }
+   ]
+  },
+  {
+   "hide": 0.25,
+   "profit": 139.21876555925778,
+   "lost": 31,
+   "at": [
+    {
+     "seconds": 2,
+     "right": 151,
+     "wrong": 0
+    },
+    {
+     "seconds": 3,
+     "right": 239,
+     "wrong": 0
+    }
+   ]
+  },
+  {
+   "hide": 0.5,
+   "profit": 133.84074592469767,
+   "lost": 34,
+   "at": [
+    {
+     "seconds": 2,
+     "right": 102,
+     "wrong": 0
+    },
+    {
+     "seconds": 3,
+     "right": 191,
+     "wrong": 0
+    }
+   ]
+  },
+  {
+   "hide": 0.75,
+   "profit": 127.02073721369979,
+   "lost": 39,
+   "at": [
+    {
+     "seconds": 2,
+     "right": 41,
+     "wrong": 0
+    },
+    {
+     "seconds": 3,
+     "right": 84,
+     "wrong": 0
+    }
+   ]
+  },
+  {
+   "hide": 1,
+   "profit": 119.83458109690132,
+   "lost": 38,
+   "at": [
+    {
+     "seconds": 2,
+     "right": 0,
+     "wrong": 0
+    },
+    {
+     "seconds": 3,
+     "right": 0,
+     "wrong": 0
+    }
+   ]
+  }
+ ]
+}

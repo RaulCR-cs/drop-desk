@@ -47,7 +47,17 @@ quotes.push(
   `the moment the drop starts makes ${money(told.profit)}`,
 );
 
+// the hidden flipper table, from results/hidden.json
+const hidden = load('hidden').rows, names = ['None', '1 in 4', 'Half', '3 in 4', 'All'];
+hidden.forEach((r, i) => quotes.push(`| ${names[i]} | ${money(r.profit)} | ${r.at[1].right} |`));
+quotes.push(`lead over the tuned bot (${money(tunedBot.profit, '')})`);
+
 const missing = quotes.filter(q => !README.includes(q));
+if (hidden.some(r => r.at.some(a => a.wrong))) missing.push('a hidden flipper run called a drop wrong');
+const lead = r => r.profit - tunedBot.profit, kept = lead(hidden[2]) / lead(hidden[0]);
+if (kept < 0.6 || kept > 0.72) missing.push(`"about two thirds" of the lead is really ${kept.toFixed(2)}`);
+if (Math.abs(lead(hidden[4])) > 5) missing.push('with all hidden the flow bot is not back to about the tuned bot');
+if (hidden[0].at[1].right !== called(3)) missing.push('hidden.json and tell.json disagree with nothing hidden');
 if (tell.rows.some(r => r.wrong)) missing.push('the flippers were wrong at least once');
 const share = (flowBot.profit - tunedBot.profit) / (told.profit - tunedBot.profit);
 if (share >= 0.1) missing.push(`"less than a tenth of the way there" is really ${share.toFixed(2)}`);

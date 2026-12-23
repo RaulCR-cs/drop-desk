@@ -70,4 +70,21 @@ for (const f of [3, -3]) {
   const line = tape({ flipFlow: () => f })({ done: false }, 'drop');
   assert(line.includes('3') && !/value|above|below/i.test(line), `hint claims too much: ${line}`);
 }
+// 12. a hidden flipper trade is the same trade and the same money, the flow reading just can't see it.
+// the game itself hides none
+assert.strictEqual(DD.cfg.hide, 0, 'the game should not hide any flippers');
+const played = hide => {
+  DD.cfg.hide = hide;
+  const out = Array.from({ length: 100 }, (_, i) => run(i + 301, DD.tunedBot));
+  DD.cfg.hide = 0;
+  return out;
+};
+const open = played(0), half = played(0.5), dark = played(1);
+const bare = ss => ss.map(s => s.trades.map(({ hidden, ...t }) => t));
+assert.deepStrictEqual(bare(dark), bare(open), 'hiding flippers changed the trades');
+assert.deepStrictEqual(dark.map(DD.result), open.map(DD.result), 'hiding flippers changed the results');
+assert(dark.every(s => DD.flipFlow(s, DD.TICKS) === 0), 'a hidden flipper showed up in the flow');
+const flips = half.flatMap(s => s.trades.filter(t => t.who === 'flip'));
+const share = flips.filter(t => t.hidden).length / flips.length;
+assert(share > 0.45 && share < 0.55, `asked to hide half the flipper trades, hid ${share.toFixed(2)}`);
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);

@@ -213,7 +213,8 @@ const DD = (() => {
   const TICKS = 900, DROP = 200, DROP_END = 400, START = 120, LIMIT = 30, SENS = 8;
   // chance the hype flops and the value drops instead of jumping. without it the drop always
   // went up at a known time and loading up on hoodies beforehand won every round (experiments/search.js).
-  const cfg = { flop: 0.5 };
+  // hide: share of flipper trades the flow reading can't see. the game keeps it at 0 (experiments/hidden.js)
+  const cfg = { flop: 0.5, hide: 0 };
   function rngFrom(seed) {               // seeded random
     let a = seed >>> 0;
     const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -280,6 +281,8 @@ const DD = (() => {
         const room = side === 'buy' ? s.inv + LIMIT : LIMIT - s.inv;
         const qty = Math.min(3, room, 1 + Math.floor(gap / 6));
         trade('flip', side, qty, side === 'buy' ? ask : bid);
+        // uFlip is under fRate here, so this picks a share of them without a new random number
+        if (uFlip < fRate * cfg.hide) out[out.length - 1].hidden = true;
         s.stats.flip++; s.stats.pickedLoss[ph] += gap * qty; s.stats.flipQty[ph] += qty;
         s.est += 0.3 * (s.tv - s.est);   // you learn from being hit
       }
@@ -354,7 +357,7 @@ const DD = (() => {
     let n = 0;
     for (let i = s.trades.length - 1; i >= 0 && s.trades[i].t >= s.t - window; i--) {
       const tr = s.trades[i];
-      if (tr.who === 'flip') n += tr.side === 'buy' ? tr.qty : -tr.qty;
+      if (tr.who === 'flip' && !tr.hidden) n += tr.side === 'buy' ? tr.qty : -tr.qty;
     }
     return n;
   }
