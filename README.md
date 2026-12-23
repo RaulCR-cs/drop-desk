@@ -10,7 +10,7 @@ A 90-second browser game. You're the market maker for a limited hoodie drop: you
 
 Play it: https://raulcr-cs.github.io/drop-desk/
 
-![A round of Drop Desk at 3x speed: the price jumps in the drop, the bot widens its spread, and the end screen shows the grade and where the profit came from](assets/gameplay.gif)
+![A round of Drop Desk, sped up: the price jumps in the drop, the spread widens, and the end screen shows the grade and where the profit came from](assets/gameplay.gif)
 
 To run it locally, open `index.html` in a browser. It's one file with no build step and no server.
 
@@ -117,7 +117,6 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 - [x] Flow bot that reads the flippers, plus a live line telling the player what flippers just did
 
 ## Next steps
-- [ ] A new gameplay GIF. The current one was recorded before drops could flop.
 - [x] Let the search see recent trades, so it can guess a flop early. It beat the tuned bot, using the flippers only.
 - [ ] Sneakier flippers that trade in small bits or wait, to see if the flow bot still works
 - [ ] A daily drop: everyone gets the same drop each day, so scores can be compared.
