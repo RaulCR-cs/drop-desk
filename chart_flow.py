@@ -43,7 +43,7 @@ def svg(flow, tell, t):
     y = top + len(rows) * row - 4
     for v in range(xmin + 100, xmax + 1, 100):
         out.append(text(x(v), y, money(v, sign=False), t, size=11, anchor="middle"))
-    out.append(text(LEFT, y + 18, "The last row is a ceiling no player can reach: it's told the answer.", t, size=11))
+    out.append(text(LEFT, y + 18, "No player can play the last row: it's told the answer.", t, size=11))
 
     # bottom panel: how soon flipper trades call the direction
     y += 50
