@@ -8,13 +8,15 @@ const rows = HIDE.map(hide => {
   DD.cfg.hide = hide;
   const profit = [], at = AFTER.map(k => ({ seconds: k / 10, right: 0, wrong: 0 }));
   for (let seed = SEEDS[0]; seed <= SEEDS[1]; seed++) {
-    profit.push(DD.simulate(seed, DD.flowBot).profit);
-    const s = DD.newRound(seed);
+    // one game, so the profit and the calls come from the same trades
+    const s = DD.newRound(seed), play = () => DD.step(s, DD.flowBot(s, DD.phaseOf(s.t)));
     AFTER.forEach((k, i) => {
-      while (s.t < DD.DROP + k) DD.step(s, DD.tunedBot(s, DD.phaseOf(s.t)));
+      while (s.t < DD.DROP + k) play();
       const net = DD.flipFlow(s, k);
       if (net) at[i][Math.sign(net) === s.dir ? 'right' : 'wrong']++;
     });
+    while (!s.done) play();
+    profit.push(DD.result(s).profit);
   }
   return { hide, profit: profit.reduce((a, b) => a + b, 0) / profit.length, lost: profit.filter(v => v < 0).length, at };
 });

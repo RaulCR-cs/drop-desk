@@ -11,12 +11,12 @@
    "at": [
     {
      "seconds": 2,
-     "right": 183,
+     "right": 180,
      "wrong": 0
     },
     {
      "seconds": 3,
-     "right": 268,
+     "right": 262,
      "wrong": 0
     }
    ]
@@ -28,12 +28,12 @@
    "at": [
     {
      "seconds": 2,
-     "right": 151,
+     "right": 154,
      "wrong": 0
     },
     {
      "seconds": 3,
-     "right": 239,
+     "right": 236,
      "wrong": 0
     }
    ]
@@ -45,12 +45,12 @@
    "at": [
     {
      "seconds": 2,
-     "right": 102,
+     "right": 109,
      "wrong": 0
     },
     {
      "seconds": 3,
-     "right": 191,
+     "right": 193,
      "wrong": 0
     }
    ]
@@ -62,12 +62,12 @@
    "at": [
     {
      "seconds": 2,
-     "right": 41,
+     "right": 45,
      "wrong": 0
     },
     {
      "seconds": 3,
-     "right": 84,
+     "right": 92,
      "wrong": 0
     }
    ]

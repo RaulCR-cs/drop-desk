@@ -77,21 +77,23 @@ And they give it away fast. Out of 300 drops the flippers had already shown the 
   <img alt="Average profit on 300 unseen drops: desk bot 59 dollars, tuned bot 117, flow bot 143, and 411 for a strategy told the direction once the drop starts. Below, how many of the 300 drops the flippers had called right by each second: 13 after 1 second, 183 after 2, 268 after 3, never wrong." src="assets/flow.png" width="440">
 </picture>
 
-So the game has a flow bot now. It's the tuned bot, but it moves its prices $8 for every hoodie flippers bought off it in the last 5 seconds. On the unseen drops it makes +$143 against +$117 and loses 30 rounds instead of 37.
+So the game has a flow bot now. It's the tuned bot, but it moves its prices for every hoodie flippers bought off it in the last 5 seconds: $8 a hoodie while the drop's live and $3.70 after, up to $30. On the unseen drops it makes +$143 against +$117 and loses 30 rounds instead of 37.
 
 For comparison, a cheating bot that's told the direction the moment the drop starts makes +$411, so reading the flippers gets you less than a tenth of the way there.
 
 While you play, the line under the sliders now tells you what the flippers just did ("Last 5 s: flippers sold you 3 more than they bought."). The ✕ marks on the chart always showed this, but nobody reads a chart that fast.
 
-Then I let some flipper trades hide from the bot and the hint. It's the same 300 drops and the same trades, they just can't see those ones.
+Then I let some flipper trades hide from the bot and the hint. It's the same 300 drops, but a bot that can't see a trade quotes differently, so what happens next changes too.
 
-| Flipper trades hidden | Flow bot averages | Drops called by 3 s |
+| Flipper trades hidden | Flow bot averages | Drops it could call by 3 s |
 |---|---|---|
-| None | +$143 | 268 |
-| 1 in 4 | +$139 | 239 |
-| Half | +$134 | 191 |
-| 3 in 4 | +$127 | 84 |
+| None | +$143 | 262 |
+| 1 in 4 | +$139 | 236 |
+| Half | +$134 | 193 |
+| 3 in 4 | +$127 | 92 |
 | All | +$120 | 0 |
+
+Both columns are the flow bot playing. With nothing hidden that's 262 rather than the 268 above, which was counted with the tuned bot quoting. With half hidden it got nothing by then in 107 of the 300.
 
 It holds up: with half of them hidden the bot keeps about two thirds of its lead over the tuned bot ($117), and the calls that still show up were never wrong. Hide them all and it's back to about the tuned bot. The game itself doesn't hide any.
 

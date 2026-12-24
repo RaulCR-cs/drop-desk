@@ -49,7 +49,24 @@ quotes.push(
 
 // the hidden flipper table, from results/hidden.json
 const hidden = load('hidden').rows, names = ['None', '1 in 4', 'Half', '3 in 4', 'All'];
-hidden.forEach((r, i) => quotes.push(`| ${names[i]} | ${money(r.profit)} | ${r.at[1].right} |`));
+// both columns have to come from the same player, so replay the flow bot and count what it saw
+const flowBy3 = hidden.map(r => {
+  DD.cfg.hide = r.hide;
+  let right = 0;
+  for (let seed = 301; seed <= 600; seed++) {
+    const s = DD.newRound(seed);
+    while (s.t < DD.DROP + 30) DD.step(s, DD.flowBot(s, DD.phaseOf(s.t)));
+    if (Math.sign(DD.flipFlow(s, 30)) === s.dir) right++;
+  }
+  DD.cfg.hide = 0;
+  return right;
+});
+hidden.forEach((r, i) => quotes.push(`| ${names[i]} | ${money(r.profit)} | ${flowBy3[i]} |`));
+quotes.push(
+  `${flowBy3[0]} rather than the ${called(3)} above`,
+  `With half hidden it got nothing by then in ${300 - flowBy3[2]} of the 300.`,
+  `$8 a hoodie while the drop's live and $3.70 after`,
+);
 quotes.push(`lead over the tuned bot (${money(tunedBot.profit, '')})`);
 
 const missing = quotes.filter(q => !README.includes(q));
@@ -57,7 +74,7 @@ if (hidden.some(r => r.at.some(a => a.wrong))) missing.push('a hidden flipper ru
 const lead = r => r.profit - tunedBot.profit, kept = lead(hidden[2]) / lead(hidden[0]);
 if (kept < 0.6 || kept > 0.72) missing.push(`"about two thirds" of the lead is really ${kept.toFixed(2)}`);
 if (Math.abs(lead(hidden[4])) > 5) missing.push('with all hidden the flow bot is not back to about the tuned bot');
-if (hidden[0].at[1].right !== called(3)) missing.push('hidden.json and tell.json disagree with nothing hidden');
+if (hidden.some((r, i) => r.at[1].right !== flowBy3[i])) missing.push('hidden.json counts calls from a different player than the profit column');
 if (tell.rows.some(r => r.wrong)) missing.push('the flippers were wrong at least once');
 const share = (flowBot.profit - tunedBot.profit) / (told.profit - tunedBot.profit);
 if (share >= 0.1) missing.push(`"less than a tenth of the way there" is really ${share.toFixed(2)}`);
