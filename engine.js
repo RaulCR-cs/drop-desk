@@ -7,7 +7,9 @@ const DD = (() => {
   // chance the hype flops and the value drops instead of jumping. without it the drop always
   // went up at a known time and loading up on hoodies beforehand won every round (experiments/search.js).
   // hide: share of flipper trades the flow reading can't see. the game keeps it at 0 (experiments/hidden.js)
-  const cfg = { flop: 0.5, hide: 0 };
+  // bite: most hoodies a flipper takes in one hit. wait: ticks your price has to stay wrong before they
+  // hit it. extra: one more trader for experiments/bluff.js. the game keeps all three as they are here
+  const cfg = { flop: 0.5, hide: 0, bite: 3, wait: 0, extra: null };
   function rngFrom(seed) {               // seeded random
     let a = seed >>> 0;
     const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -24,6 +26,7 @@ const DD = (() => {
     return {
       seed, r, jump, settle, flop, dir: flop ? -1 : 1, t: 0, done: false,
       tv: START, est: START, last: START, cash: 0, inv: 0, maxInv: 0,
+      wrongSide: null, wrongFor: 0,        // which way your price is wrong, and for how many ticks
       hist: [], trades: [],
       stats: { hype: 0, flip: 0, pickedLoss: { pre: 0, drop: 0, cool: 0 }, flipQty: { pre: 0, drop: 0, cool: 0 },
                shortAtDropPeak: 0, edge: 0, limitHits: 0, sumSpread: 0,
@@ -65,20 +68,29 @@ const DD = (() => {
     }
     // 4. flippers: know the true value, only trade when your price is wrong
     const fRate = { pre: 0.05, drop: 0.32, cool: 0.08 }[ph];
-    if (uFlip < fRate) {
+    const wrong = s.tv > ask + 1 ? 'buy' : s.tv < bid - 1 ? 'sell' : null;
+    s.wrongFor = wrong ? (wrong === s.wrongSide ? s.wrongFor + 1 : 1) : 0;
+    s.wrongSide = wrong;
+    if (uFlip < fRate && s.wrongFor > cfg.wait) {
       let side = null, gap = 0;
       // limits checked again here: a hypebeast may have just filled you up
       if (s.tv > ask + 1 && s.inv > -LIMIT) { side = 'buy'; gap = s.tv - ask; }
       else if (s.tv < bid - 1 && s.inv < LIMIT) { side = 'sell'; gap = bid - s.tv; }
       if (side) {
         const room = side === 'buy' ? s.inv + LIMIT : LIMIT - s.inv;
-        const qty = Math.min(3, room, 1 + Math.floor(gap / 6));
+        const qty = Math.min(cfg.bite, room, 1 + Math.floor(gap / 6));
         trade('flip', side, qty, side === 'buy' ? ask : bid);
         // uFlip is under fRate here, so this picks a share of them without a new random number
         if (uFlip < fRate * cfg.hide) out[out.length - 1].hidden = true;
         s.stats.flip++; s.stats.pickedLoss[ph] += gap * qty; s.stats.flipQty[ph] += qty;
         s.est += 0.3 * (s.tv - s.est);   // you learn from being hit
       }
+    }
+    // the extra trader takes 1 hoodie a tick and looks just like a flipper to you
+    const x = cfg.extra && cfg.extra(s, bid, ask);
+    if (x === 'buy' ? s.inv > -LIMIT : x === 'sell' && s.inv < LIMIT) {
+      trade('flip', x, 1, x === 'buy' ? ask : bid);
+      out[out.length - 1].extra = true;
     }
     // 5. your read of the street price drifts toward the truth
     s.est += 0.03 * (s.tv - s.est) + r.g() * 0.12;

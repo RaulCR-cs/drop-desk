@@ -69,7 +69,38 @@ quotes.push(
 );
 quotes.push(`lead over the tuned bot (${money(tunedBot.profit, '')})`);
 
+// sneaky flippers, from results/sneaky.json
+const sneaky = load('sneaky').rows;
+const sneakyNames = ['Normal: up to 3 a hit, straight away', '1 a hit', 'Wait half a second', 'Wait 1 second', 'Wait 2 seconds'];
+sneaky.forEach((r, i) => quotes.push(`| ${sneakyNames[i]} | ${money(r.flow)} | ${money(r.tuned)} | ${r.right} |`));
+quotes.push(
+  `leads the tuned bot by $${plain(sneaky[1].lead)}, down from $${plain(sneaky[0].lead)}`,
+  `call only ${sneaky[4].right} drops by 3 s and its lead is $${plain(sneaky[4].lead)}`,
+);
+
+// the bluffer, from results/bluff.json. the headline number is played again on today's engine
+const bluff = load('bluff'), B = require('../experiments/bluff.js');
+const { bots, sameAttack, prices } = bluff;
+let take = 0;
+for (let seed = 301; seed <= 600; seed++) take += B.play(seed, DD.flowBot, bots.flow.attack).take / 300;
+const a = bots.flow.attack;
+quotes.push(
+  `tried ${bots.flow.tried} versions`,
+  `starts ${a.from / 10} seconds in and swings between holding ${a.q} hoodies and owing ${a.q}, ${a.up / 10} seconds each way`,
+  `It made ${money(take)} a round and came out ahead on all ${bots.flow.test.won} unseen drops.`,
+  `from making $${plain(bots.flow.alone.test)} to losing $${plain(-bots.flow.test.profit)}.`,
+  `made ${money(bots.short.test.take)} against a 2 second one and ${money(bots.long.test.take)} against a 10 second one`,
+  `up ${plain(take)} dollars against the flow bot, up ${plain(bots.short.test.take)} with a 2 second window, up ${plain(bots.long.test.take)} with a 10 second window, down ${plain(-bots.fade.test.take)} against the fade bot and down ${plain(-bots.tuned.test.take)} against the tuned bot`,
+  `half its weight every ${bluff.fade.half / 10} seconds`,
+  `it makes ${money(bots.fade.alone.test)} against the flow bot's ${money(bots.flow.alone.test)}`,
+  `the one that beat the flow bot lost $${plain(-sameAttack.fade.take)} a round`,
+  `it buys at $${plain(prices.flow.buy)} on average and sells at $${plain(prices.flow.sell)}`,
+  `From the fade bot it pays $${plain(prices.fade.buy)} and sells at $${plain(prices.fade.sell)}.`,
+);
+
 const missing = quotes.filter(q => !README.includes(q));
+if (Math.round(take) !== Math.round(bots.flow.test.take)) missing.push('results/bluff.json no longer matches the engine');
+if (bots.fade.paid || bots.tuned.paid) missing.push('a bluffer pattern now pays against the fade or tuned bot');
 if (hidden.some(r => r.at.some(a => a.wrong))) missing.push('a hidden flipper run called a drop wrong');
 const lead = r => r.profit - tunedBot.profit, kept = lead(hidden[2]) / lead(hidden[0]);
 if (kept < 0.6 || kept > 0.72) missing.push(`"about two thirds" of the lead is really ${kept.toFixed(2)}`);

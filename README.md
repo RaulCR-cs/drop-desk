@@ -97,7 +97,39 @@ Both columns are the flow bot playing. With nothing hidden that's 262 rather tha
 
 It holds up: with half of them hidden the bot keeps about two thirds of its lead over the tuned bot ($117), and the calls that still show up were never wrong. Hide them all and it's back to about the tuned bot. The game itself doesn't hide any.
 
-Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, `node experiments/hidden.js`, then `python chart_flow.py`.
+Then I made the flippers sneakier: they hit for 1 hoodie at a time, or they only hit once your price has been wrong for a while. Same 300 unseen drops.
+
+| Flippers | Flow bot averages | Tuned bot averages | Drops it could call by 3 s |
+|---|---|---|---|
+| Normal: up to 3 a hit, straight away | +$143 | +$117 | 262 |
+| 1 a hit | +$148 | +$125 | 262 |
+| Wait half a second | +$136 | +$116 | 231 |
+| Wait 1 second | +$139 | +$121 | 161 |
+| Wait 2 seconds | +$156 | +$145 | 15 |
+
+With 1 hoodie a hit the flow bot calls just as many drops and leads the tuned bot by $23, down from $26. Waiting hurts more. With a 2 second wait it can call only 15 drops by 3 s and its lead is $11. Both bots average more against the most patient flippers, since those hit less, so the lead is the number to compare.
+
+Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tell.js`, `node experiments/hidden.js`, `node experiments/sneaky.js`, then `python chart_flow.py`.
+
+## A trader who knows nothing beats the flow bot
+The flow bot trusts flippers, so I added a trader to abuse that. I call it the bluffer. It never sees the true value. It buys for a few seconds, sells for a few seconds and repeats, at most 1 hoodie every tenth of a second, and it's out of everything before the round ends. To the bot, its trades look like flipper trades. I tried 648 versions of this (start time, size, how long it buys and sells) on drops 1 to 300 and scored the best one on 301 to 600.
+
+The best one starts 40 seconds in and swings between holding 15 hoodies and owing 15, 3 seconds each way. It made +$7,203 a round and came out ahead on all 300 unseen drops. The flow bot went from making $143 to losing $10,893. A shorter or longer window doesn't save it: the bluffer still made +$1,586 against a 2 second one and +$5,104 against a 10 second one.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bluff-dark.png">
+  <img alt="The bluffer's best money per round on 300 unseen drops: up 7,203 dollars against the flow bot, up 1,586 with a 2 second window, up 5,104 with a 10 second window, down 278 against the fade bot and down 112 against the tuned bot. Below, one drop: the flow bot's price stays low for most of each buy, and the fade bot's price climbs as the bluffer buys." src="assets/bluff.png" width="440">
+</picture>
+
+Market models have this trap too. Alfonsi, Schied and Slynko ([2012](https://doi.org/10.1137/110822098)) proved that in their model, ruling out tricks like this needs the price push from a trade to fade as a "convex nonincreasing function of time". The flow bot counts a trade in full for 5 seconds and then forgets it all at once, which isn't convex. Their model is simpler than this game, so I took it as a hint about what to try.
+
+So I built a fade bot. It counts every flipper trade, and each one loses half its weight every 3 seconds. I picked that setting against honest flippers on drops 1 to 300, and on the unseen drops it makes +$149 against the flow bot's +$143. Against the bluffer, none of the 648 versions made money, and the one that beat the flow bot lost $4,300 a round. The tuned bot, which ignores who's trading, couldn't be beaten either.
+
+The difference is in the prices the bluffer gets. From the flow bot it buys at $96 on average and sells at $129, because its old buys leave the bot's memory just as new ones arrive. From the fade bot it pays $122 and sells at $103.
+
+I only searched this back and forth pattern, so a smarter bluffer might still get through the fade bot. The fade bot's price also still swings hard, as the chart shows, and what changes is that the bluffer pays for moving it. The game has no bluffer in it, so its flow bot and hint are unchanged.
+
+Run it with `node experiments/bluff.js` (about 10 minutes), then `python chart_bluff.py`.
 
 ## Project layout
 - `index.html`: the game (engine inlined between `ENGINE START/END` markers)
@@ -107,14 +139,15 @@ Run it with `node experiments/flow.js` (about 12 minutes), `node experiments/tel
 - `experiments/tune.js`, `experiments/tune2.js`: strategy averages and a grid of spread and lean settings
 - `experiments/attribution.js`, `chart_attribution.py`: the profit split above
 - `experiments/search.js`, `chart_search.py`: the strategy search and its before and after chart
-- `experiments/flow.js`, `experiments/tell.js`, `experiments/hidden.js`, `chart_flow.py`: the flipper stuff above
-- `tests/engine.test.js`: engine checks, including the flop fix and each bot beating the last one
+- `experiments/flow.js`, `experiments/tell.js`, `experiments/hidden.js`, `experiments/sneaky.js`, `chart_flow.py`: the flipper stuff above
+- `experiments/bluff.js`, `chart_bluff.py`: the bluffer and the fade bot
+- `tests/engine.test.js`: engine checks, including the flop fix, each bot beating the last one and the bluffer beating only the flow bot
 - `tests/readme.test.js`: works out the numbers on this page again and fails if one is wrong
 - `tests/play.py`: plays two rounds in a test browser at phone and laptop size and saves screenshots
 - `tests/nostorage.py`: checks the round still ends cleanly when the browser won't let it save
 - `tools/inline.js`: copies the engine into the page
 - `results/`: the saved numbers from those experiments
-- `assets/`: banner, gameplay GIF and the three charts
+- `assets/`: banner, gameplay GIF and the four charts
 
 The engine and README tests run on GitHub on every push.
 
@@ -122,5 +155,8 @@ Test hooks: `?seed=N` replays the same drop, and `?speed=N` runs N ticks per 100
 
 ## Next steps
 - [ ] Try it on a real phone, including long-press to save the card (only checked in a test browser so far)
-- [ ] Sneakier flippers that trade in small bits or wait, to see if the flow bot still works
-- [ ] A daily drop: everyone gets the same drop each day, so scores can be compared.
+- [x] Sneakier flippers that trade in small bits or wait, to see if the flow bot still works. It does, with a smaller lead
+- [x] A trader who knows nothing, to see if the flow bot can be tricked. It can, and a fading memory stops the version I tried
+- [ ] A hard mode with a bluffer in the game, so the flipper hint can lie to you
+- [ ] Let a search choose the bluffer's trades from what it sees in the round, to try to break the fade bot
+- [ ] A daily drop: everyone gets the same drop each day, so scores can be compared

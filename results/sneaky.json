@@ -1,0 +1,58 @@
+{
+ "seeds": [
+  301,
+  600
+ ],
+ "rows": [
+  {
+   "name": "Normal: up to 3 a hit, straight away",
+   "bite": 3,
+   "wait": 0,
+   "flow": 142.83737847803653,
+   "tuned": 116.99564830617042,
+   "lead": 25.841730171866104,
+   "right": 262,
+   "wrong": 0
+  },
+  {
+   "name": "Small bits: 1 a hit",
+   "bite": 1,
+   "wait": 0,
+   "flow": 148.0135515396702,
+   "tuned": 125.07104174306704,
+   "lead": 22.94250979660316,
+   "right": 262,
+   "wrong": 0
+  },
+  {
+   "name": "Waits half a second",
+   "bite": 3,
+   "wait": 5,
+   "flow": 136.39163549932354,
+   "tuned": 115.50851040798938,
+   "lead": 20.883125091334165,
+   "right": 231,
+   "wrong": 0
+  },
+  {
+   "name": "Waits 1 second",
+   "bite": 3,
+   "wait": 10,
+   "flow": 138.524131535651,
+   "tuned": 121.395175206739,
+   "lead": 17.12895632891201,
+   "right": 161,
+   "wrong": 0
+  },
+  {
+   "name": "Waits 2 seconds",
+   "bite": 3,
+   "wait": 20,
+   "flow": 155.95621810714226,
+   "tuned": 144.68167861929624,
+   "lead": 11.274539487846027,
+   "right": 15,
+   "wrong": 0
+  }
+ ]
+}
