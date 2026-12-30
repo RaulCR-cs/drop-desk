@@ -112,4 +112,12 @@ assert(takes(DD.tunedBot).every(v => v < 0), 'the tuned bot should make the bluf
 // the window bot in that experiment is the game's flow bot at 50 ticks
 for (let seed = 301; seed <= 340; seed++) assert.deepStrictEqual(DD.simulate(seed, B.windowBot(50)), DD.simulate(seed, DD.flowBot));
 assert.strictEqual(DD.cfg.extra, null, 'the bluffer should leave the engine as it found it');
+// 15. the peak counts every fill. on seed 2080 one trader takes you to 26 and another takes you back
+// to 25 in the same tick, and the grade should still see the 26
+const hit = run(2080, () => ({ spread: 12, lean: 0 }));
+let held = 0, peak = 0;
+for (const t of hit.trades) { held += t.side === 'buy' ? -t.qty : t.qty; peak = Math.max(peak, Math.abs(held)); }
+assert.strictEqual(peak, 26);
+assert.strictEqual(DD.result(hit).maxInv, peak);
+assert.strictEqual(DD.result(hit).grade, 'B');
 console.log(`engine tests passed (${n} seeds x ${Object.keys(pols).length} strategies)`);

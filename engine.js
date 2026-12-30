@@ -54,6 +54,7 @@ const DD = (() => {
     const trade = (who, side, qty, px) => {   // side: 'buy' = trader buys from you
       const sign = side === 'buy' ? -1 : 1;
       s.inv += sign * qty; s.cash -= sign * qty * px; s.last = px;
+      s.maxInv = Math.max(s.maxInv, Math.abs(s.inv));   // every fill, so a peak undone in the same tick still counts
       const t = { t: s.t, who, side, qty, px, tv: s.tv }; s.trades.push(t); out.push(t);
       const e = qty * (side === 'buy' ? px - s.tv : s.tv - px);
       s.stats.edge += e;
@@ -95,7 +96,6 @@ const DD = (() => {
     // 5. your read of the street price drifts toward the truth
     s.est += 0.03 * (s.tv - s.est) + r.g() * 0.12;
     if (out.length) s.est += 0.04 * (s.last - s.est);
-    s.maxInv = Math.max(s.maxInv, Math.abs(s.inv));
     if (s.t === DROP + 40) s.shortAtDropPeak = s.inv;
     s.stats.sumSpread += spread;
     s.hist.push({ tv: s.tv, est: s.est, bid, ask, last: s.last, inv: s.inv, pnl: s.cash + s.inv * s.last });
