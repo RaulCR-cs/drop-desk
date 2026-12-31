@@ -553,14 +553,15 @@ const DD = (() => {
     const b = loadBoard(); if (!b) return -1;
     const entry = { p: Math.round(r.profit), g: r.grade, m: r.maxInv, s: r.seed, d: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), id: Date.now() };
     b.push(entry); b.sort((x, y) => y.p - x.p); const top = b.slice(0, 5);
-    try { localStorage.setItem(KEY, JSON.stringify(top)); } catch { return -1; }
+    try { localStorage.setItem(KEY, JSON.stringify(top)); } catch { return null; }  // null: not saved
     return top.findIndex(e => e.id === entry.id);
   }
   function showBoard(rank) {
     const b = loadBoard();
     if (!b) { $('board').innerHTML = ''; $('boardNote').textContent = "Your browser isn't saving scores here (private mode?)."; return; }
     $('board').innerHTML = b.map((e, i) => `<li class="${i === rank ? 'me' : ''}">${money(e.p, true)}, grade ${e.g}, max ${e.m} held, ${e.d}</li>`).join('');
-    $('boardNote').textContent = rank >= 0 ? (rank === 0 ? 'New best round.' : `This round is #${rank + 1}.`) : "This round didn't make your top 5.";
+    $('boardNote').textContent = rank === null ? "Your browser couldn't save this round, so it isn't in the list."
+      : rank >= 0 ? (rank === 0 ? 'New best round.' : `This round is #${rank + 1}.`) : "This round didn't make your top 5.";
   }
 
   // ---- shareable card (canvas -> img so long-press saves it) ----
