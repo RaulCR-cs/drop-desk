@@ -548,7 +548,11 @@ const DD = (() => {
 
   // ---- leaderboard (localStorage, can fail in private mode) ----
   const KEY = 'dropdesk.v1';
-  const loadBoard = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return null; } };
+  const goodEntry = e => !!e && Number.isFinite(e.p) && Number.isFinite(e.m) && typeof e.g === 'string' && typeof e.d === 'string';
+  function loadBoard() {
+    let raw; try { raw = localStorage.getItem(KEY); } catch { return null; }  // null: storage blocked
+    try { const b = JSON.parse(raw); return Array.isArray(b) ? b.filter(goodEntry) : []; } catch { return []; }  // damaged: start again
+  }
   function saveBoard(r) {
     const b = loadBoard(); if (!b) return -1;
     const entry = { p: Math.round(r.profit), g: r.grade, m: r.maxInv, s: r.seed, d: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), id: Date.now() };
